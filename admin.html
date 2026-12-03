@@ -74,7 +74,7 @@ Authorization:"Bearer "+token,
 }
 });
 const data=await response.json();
-if(!response.ok)throw new Error(data.error||"সার্ভার সমস্যা");
+if(!response.ok)throw new Error((data.error||"সার্ভার সমস্যা")+(data.code?" (Error Code: "+data.code+")":""));
 return data;
 }
 
