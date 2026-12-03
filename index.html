@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101426">
+<title>পরানপুর</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#191d32;text-align:center;border-bottom:2px solid #d6a638}
+h1{color:#ffd66b;margin:0}
+header p{color:#c9c9d2}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#202641;border:1px solid #a98132;border-radius:14px;padding:16px;margin:14px 0}
+.balance{font-size:28px;color:#ffd66b;font-weight:bold}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
+input{background:#fff;color:#111}
+button{background:#d6a638;color:#171717;font-weight:bold}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{background:#292f4c;padding:20px 8px;text-align:center;border-radius:12px;border:1px solid #b68d3d}
+.small{font-size:12px;color:#c9c9d2}
+</style>
+</head>
+<body>
+<header>
+<h1>পরানপুর</h1>
+<p>বিনোদন ও ডিজিটাল ফিচার</p>
+</header>
+<main>
+<section class="card">
+<h3>আপনার ভার্চুয়াল ব্যালেন্স</h3>
+<div class="balance" id="balance">0 ক্রেডিট</div>
+<p class="small">এটি নগদ টাকা নয়। বাজি, পুরস্কার বা উত্তোলনের জন্য ব্যবহারযোগ্য নয়।</p>
+</section>
+
+<section class="card">
+<h3>লগইন / রেজিস্ট্রেশন</h3>
+<input id="email" type="email" placeholder="আপনার ইমেইল">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button onclick="register()">নতুন অ্যাকাউন্ট খুলুন</button>
+<button onclick="login()">লগইন করুন</button>
+<p id="authStatus"></p>
+</section>
+
+<section class="card">
+<h3>আমাদের গেম</h3>
+<div class="games">
+<div class="game">🎡<br>লাকি স্পিন</div>
+<div class="game">🎲<br>ডাইস</div>
+<div class="game">🃏<br>কার্ড ম্যাচ</div>
+<div class="game">🧠<br>মেমোরি গেম</div>
+</div>
+</section>
+
+<section class="card">
+<h3>ডিজিটাল ক্রেডিট</h3>
+<p>১০০ টাকা = ১০০ ভার্চুয়াল ক্রেডিট</p>
+<p>২০০ টাকা = ২০০ ভার্চুয়াল ক্রেডিট</p>
+<p>৫০০ টাকা = ৫০০ ভার্চুয়াল ক্রেডিট</p>
+<p>১,০০০ টাকা = ১,০০০ ভার্চুয়াল ক্রেডিট</p>
+<p class="small">শুধু জুয়া-বহির্ভূত ডিজিটাল সেবার জন্য।</p>
+<input id="amount" type="number" placeholder="পেমেন্টের পরিমাণ">
+<input id="transaction" placeholder="ট্রানজেকশন আইডি">
+<button onclick="submitPayment()">পেমেন্ট তথ্য জমা দিন</button>
+<p id="paymentStatus"></p>
+</section>
+</main>
+<script>
+let balance=0;
+function register(){document.getElementById('authStatus').textContent='Firebase সংযোগ সম্পন্ন হলে রেজিস্ট্রেশন চালু হবে।';}
+function login(){document.getElementById('authStatus').textContent='Firebase সংযোগ সম্পন্ন হলে লগইন চালু হবে।';}
+function submitPayment(){
+ const amount=Number(document.getElementById('amount').value);
+ const trx=document.getElementById('transaction').value.trim();
+ if(![100,200,500,1000].includes(amount)||!trx){
+  document.getElementById('paymentStatus').textContent='সঠিক পরিমাণ ও ট্রানজেকশন আইডি দিন।';
+  return;
+ }
+ document.getElementById('paymentStatus').textContent='তথ্য যাচাইয়ের জন্য জমা হয়েছে। যাচাইয়ের আগে ক্রেডিট যোগ হবে না।';
+}
+</script>
+</body>
+</html>
