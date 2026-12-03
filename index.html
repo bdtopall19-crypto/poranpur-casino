@@ -1,306 +1,121 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b35">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014">
 <title>পরানপুর</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1327;color:#fff;font-family:Arial,sans-serif}
-header{background:#111e38;padding:16px;border-bottom:1px solid #bd963f}
-.top{display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:24px;font-weight:bold;color:#f4c75e}
-.balance{background:#223656;padding:9px;border-radius:10px;font-size:13px}
-.balance b{display:block;color:#f4c75e;font-size:19px}
-main{max-width:900px;margin:auto;padding:15px 12px 90px}
-.panel,.hero{background:#14213d;border:1px solid #314568;border-radius:15px;padding:16px;margin-bottom:15px}
-h1,h2{color:#f4c75e}
-p{line-height:1.5}
-button{border:0;border-radius:9px;padding:11px 14px;background:#f4c75e;color:#18233a;font-weight:bold}
-.secondary{background:#2a4165;color:white}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-label{display:block;margin:12px 0 5px;color:#c5cde0}
-input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #536887;background:#0c1830;color:white;font-size:15px}
-.games{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.game{background:#172846;border:1px solid #314568;border-radius:12px;padding:13px}
-.game h3{font-size:15px}
-.emoji{font-size:27px}
-.game button{width:100%;margin-top:8px}
-.notice{background:#263753;padding:12px;border-left:3px solid #f4c75e;border-radius:8px;font-size:13px;margin:12px 0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hidden{display:none}
-.muted{color:#b8c2d8;font-size:13px}
-footer{position:fixed;bottom:0;left:0;right:0;background:#101d36;padding:9px;display:flex;justify-content:center;gap:8px}
-footer button{flex:1;max-width:170px;background:#203453;color:white}
-@media(min-width:650px){.games{grid-template-columns:repeat(4,1fr)}}
+:root{--bg:#101014;--panel:#1b1b22;--panel2:#24242d;--gold:#f5c451;--muted:#a7a7b2;--line:#34343e;--red:#ef5365}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+header{position:sticky;top:0;z-index:5;background:#15151bf2;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:23px;font-weight:900;color:var(--gold);letter-spacing:.3px}.sub{font-size:11px;color:var(--muted)}
+.pill{background:#2b2618;border:1px solid #665323;color:var(--gold);border-radius:20px;padding:8px 12px;font-weight:700}
+main{max-width:900px;margin:auto;padding:16px 14px 90px}
+.hero{background:linear-gradient(130deg,#3c2c0f,#211b13 60%,#1b1b22);border:1px solid #655027;border-radius:18px;padding:20px;margin:4px 0 18px}
+.hero h1{margin:0 0 7px;font-size:25px}.hero p{margin:0;color:#e5d6b0;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.balance{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.balance strong{font-size:24px;color:var(--gold)}.muted{color:var(--muted);font-size:12px}
+.btn{background:var(--gold);color:#211a0b;border-radius:10px;padding:10px 14px;font-weight:800}
+.btn.secondary{background:#30303a;color:white;border:1px solid #4a4a56}
+.btn.danger{background:#56242c;color:#ffdce0;border:1px solid #8c3d48}
+.section-title{font-size:18px;margin:20px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}
+.game .emoji{font-size:28px}.game h3{font-size:14px;margin:6px 0 3px}.game p{font-size:11px;color:var(--muted);margin:0 0 10px}.game button{width:100%;padding:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+input,select{width:100%;background:#111116;border:1px solid #41414c;border-radius:9px;padding:12px;color:#fff;margin:6px 0 12px}
+label{font-size:12px;color:#d4d4dc}
+.hidden{display:none!important}
+.notice{background:#28251b;border:1px solid #665323;border-radius:10px;padding:11px;color:#e8d7a9;font-size:12px;line-height:1.6}
+.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}.tabs button{white-space:nowrap}
+footer{position:fixed;bottom:0;left:0;right:0;background:#17171df5;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px;z-index:4}
+footer button{background:transparent;color:#ddd;padding:7px 10px;font-size:12px}
+footer button.active{color:var(--gold)}
+#message{font-size:13px;margin:8px 0;color:#ffd77a;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modalbox{width:min(440px,100%);background:#202027;border:1px solid #55515a;border-radius:18px;padding:18px}
+.close{float:right;background:#333;color:white;border-radius:8px;padding:5px 10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero h1{font-size:30px}}
 </style>
 </head>
 <body>
-
-<header>
-<div class="top">
-<div class="brand">♠ পরানপুর</div>
-<div class="balance">ভার্চুয়াল টাকা<b id="balance">০</b></div>
-</div>
-</header>
-
+<header><div><div class="brand">পরানপুর</div><div class="sub">গেমিং ও বিনোদন</div></div><div id="headerUser" class="pill">অতিথি</div></header>
 <main>
-<section class="hero">
-<h1>পরানপুর গেম জোন</h1>
-<p>কার্ড ও বিনোদনমূলক গেমের ডিজিটাল সুবিধা ব্যবহার করুন। ভার্চুয়াল টাকা নগদে ফেরতযোগ্য নয় এবং বাজি বা নগদ পুরস্কারে ব্যবহার করা যাবে না।</p>
-<div class="actions">
-<button onclick="showSection('wallet')">ওয়ালেট</button>
-<button class="secondary" onclick="showSection('games')">গেম দেখুন</button>
-</div>
+<section id="authView" class="panel">
+<h2 style="margin-top:0;color:var(--gold)">পরানপুরে স্বাগতম</h2>
+<div class="tabs"><button class="btn" id="loginTab">লগইন</button><button class="btn secondary" id="signupTab">নতুন অ্যাকাউন্ট</button></div>
+<label>ইমেইল</label><input id="email" type="email" autocomplete="email" placeholder="আপনার ইমেইল">
+<label>পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর">
+<button class="btn" id="authBtn" style="width:100%">লগইন</button><div id="authMsg"></div>
 </section>
-
-<section class="panel" id="account">
-<h2>অ্যাকাউন্ট</h2>
-<div id="signedOut">
-<label>ইমেইল</label>
-<input id="email" type="email" placeholder="আপনার ইমেইল">
-<label>পাসওয়ার্ড</label>
-<input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
-<div class="actions" style="margin-top:12px">
-<button id="registerBtn">নতুন অ্যাকাউন্ট</button>
-<button class="secondary" id="loginBtn">লগইন</button>
-</div>
-</div>
-<div id="signedIn" class="hidden">
-<p id="userEmail"></p>
-<button class="secondary" id="logoutBtn">লগআউট</button>
-</div>
-<p id="authStatus" class="muted">লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
+<div id="appView" class="hidden">
+<section class="hero"><h1>খেলুন, উপভোগ করুন!</h1><p>পরানপুরে স্বাগতম। আপনার পছন্দের বিনোদনমূলক গেম বেছে নিন।</p></section>
+<section class="balance row"><div><div class="muted">আপনার ভার্চুয়াল টাকা</div><strong id="balance">০</strong><div class="muted">শুধু অ্যাপের বিনোদনমূলক ফিচারে ব্যবহারযোগ্য</div></div><button class="btn" id="topupBtn">টপ-আপ রিকোয়েস্ট</button></section>
+<div class="notice">ভার্চুয়াল টাকা নগদ টাকা নয়। এটি বিক্রি, ক্যাশ-আউট, বাজি বা নগদ পুরস্কারের জন্য ব্যবহার করা যাবে না। পেমেন্ট করলে রসিদ/Transaction ID জমা দিন; প্রশাসক আসল লেনদেন যাচাই করে অনুমোদন করবেন।</div>
+<h2 class="section-title">জনপ্রিয় গেম</h2>
+<div class="grid" id="games"></div>
+<section id="topupPanel" class="panel hidden">
+<div class="row"><h3 style="margin:0">টপ-আপ রিকোয়েস্ট</h3><button class="close" id="closeTopup">বন্ধ</button></div>
+<p class="muted">শুধু অ্যাপের ভার্চুয়াল ফিচারের জন্য। পেমেন্ট পাঠানোর আগে প্রদর্শিত নম্বরটি যাচাই করুন।</p>
+<label>পেমেন্ট মাধ্যম</label><select id="method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+<label>পরিমাণ (৳)</label><input id="amount" type="number" min="1" max="100000" placeholder="যেমন ২০">
+<label>Transaction ID</label><input id="trx" type="text" maxlength="80" placeholder="পেমেন্টের TrxID">
+<button class="btn" id="submitRequest" style="width:100%">রিকোয়েস্ট জমা দিন</button><div id="topupMsg"></div>
+<div class="notice" style="margin-top:12px">bKash: 01302582736<br>Nagad: 01950512523<br>টাকা পাঠানোর আগে নম্বর ও প্রাপকের তথ্য নিজে যাচাই করুন।</div>
 </section>
-
-<section id="games">
-<h2>২০টি কার্ড গেম</h2>
-<div class="games" id="gameGrid"></div>
-</section>
-
-<section id="wallet" class="panel hidden">
-<h2>ভার্চুয়াল টাকা যোগ</h2>
-<p>১ টাকা পেমেন্ট = ১ ভার্চুয়াল টাকা। পেমেন্ট যাচাইয়ের পর অ্যাডমিন ব্যালেন্স যোগ করবেন।</p>
-<div class="notice">ভার্চুয়াল টাকা নগদে উত্তোলন, বাজি বা নগদ পুরস্কারের জন্য ব্যবহার করা যাবে না।</div>
-<div class="row">
-<div class="notice"><b>bKash</b><br>01302582736</div>
-<div class="notice"><b>Nagad</b><br>01950512523</div>
+<section class="panel"><div class="row"><h3 style="margin:0">আমার রিকোয়েস্ট</h3><button class="btn secondary" id="refreshReq">রিফ্রেশ</button></div><div id="myRequests" class="muted">লগইন করলে রিকোয়েস্ট দেখা যাবে।</div></section>
+<button class="btn danger" id="logout" style="width:100%">লগআউট</button>
 </div>
-<label>টাকার পরিমাণ</label>
-<input id="amount" type="number" min="1" placeholder="যেমন ১০০">
-<label>পেমেন্ট মাধ্যম</label>
-<select id="method">
-<option>bKash</option>
-<option>Nagad</option>
-</select>
-<label>Transaction ID (TrxID)</label>
-<input id="trx" placeholder="TrxID লিখুন">
-<button id="paymentBtn" style="margin-top:12px">যাচাইয়ের অনুরোধ পাঠান</button>
-<p id="paymentStatus" class="muted"></p>
-</section>
-
-<section id="profile" class="panel hidden">
-<h2>আমার অ্যাকাউন্ট</h2>
-<p id="profileInfo" class="muted">লগইন করলে তথ্য দেখা যাবে।</p>
-<h3>পেমেন্ট অনুরোধ</h3>
-<div id="requestList" class="muted">কোনো তথ্য নেই।</div>
-</section>
 </main>
-
-<footer>
-<button onclick="showSection('games')">গেম</button>
-<button onclick="showSection('wallet')">ওয়ালেট</button>
-<button onclick="showSection('profile')">প্রোফাইল</button>
-</footer>
-
+<footer><button class="active" id="homeNav">⌂ হোম</button><button id="gamesNav">🎮 গেম</button><button id="walletNav">৳ ওয়ালেট</button><button id="profileNav">👤 প্রোফাইল</button></footer>
+<div id="gameModal" class="modal hidden"><div class="modalbox"><button class="close" id="closeGame">বন্ধ</button><div id="gameContent"></div></div></div>
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-getAuth,createUserWithEmailAndPassword,
-signInWithEmailAndPassword,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getFirestore,doc,setDoc,getDoc,
-addDoc,collection,query,where,getDocs,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, orderBy, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
-authDomain:"md-morshed-video.firebaseapp.com",
-projectId:"md-morshed-video",
-storageBucket:"md-morshed-video.firebasestorage.app",
-messagingSenderId:"580588752961",
-appId:"1:580588752961:web:636ed6279a3c17c51536c0"
+ apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+ authDomain:"md-morshed-video.firebaseapp.com",
+ projectId:"md-morshed-video",
+ storageBucket:"md-morshed-video.firebasestorage.app",
+ messagingSenderId:"580588752961",
+ appId:"1:580588752961:web:636ed6279a3c17c51536c0"
 };
-
 const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-
-let currentUser=null;
-
+const auth=getAuth(app), db=getFirestore(app);
+let mode="login", currentUser=null, currentBalance=0;
 const $=id=>document.getElementById(id);
-const msg=(id,text)=>$(id).textContent=text;
-
-window.showSection=id=>{
-["games","wallet","profile"].forEach(x=>
-$(x).classList.toggle("hidden",x!==id));
-window.scrollTo(0,0);
-};
-
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+function msg(id,t){$(id).textContent=t}
 const games=[
-["♠️","স্পেডস"],["♥️","হার্টস"],
-["♦️","ডায়মন্ড"],["♣️","ক্লাবস"],
-["🃏","জোকার কার্ড"],["🎴","মেমোরি কার্ড"],
-["🂡","এ সি কার্ড"],["🀄","ম্যাচিং কার্ড"],
-["🧠","কার্ড মেমোরি"],["🔢","নাম্বার ম্যাচ"],
-["🎯","টার্গেট ম্যাচ"],["🧩","পাজল কার্ড"],
-["🟨","কালার ম্যাচ"],["🔤","শব্দ কার্ড"],
-["🃏","ফেস কার্ড"],["♠️","সিকোয়েন্স"],
-["♥️","সুট ম্যাচ"],["♦️","কার্ড সাজানো"],
-["♣️","কুইক ম্যাচ"],["🎮","চ্যালেঞ্জ কার্ড"]
+["🎯","টার্গেট ট্যাপ","দ্রুত ট্যাপের মজার চ্যালেঞ্জ"],["🧠","মেমোরি ম্যাচ","মনে রাখুন ও মিল খুঁজুন"],["🧩","পাজল টাইম","মাথা খাটানোর ধাঁধা"],["🐍","স্নেক","ক্লাসিক স্নেক গেম"],
+["⭕","টিক ট্যাক টো","বন্ধুর সঙ্গে খেলুন"],["✊","রক পেপার সিজর","মজার হাতের খেলা"],["🔢","নাম্বার গেস","সংখ্যা অনুমান করুন"],["🎲","ডাইস রোল","ভার্চুয়াল ডাইস"],
+["🟦","কালার ম্যাচ","রঙ চিনে নিন"],["🔤","শব্দ খেলা","শব্দ সাজানোর খেলা"],["🏓","পং","ক্লাসিক পং"],["🚀","স্পেস ডজ","বাধা এড়ানোর চ্যালেঞ্জ"],
+["🍎","ফল ধরুন","ফল চিনুন"],["♟️","দাবা অনুশীলন","দাবার চাল শিখুন"],["🧮","দ্রুত গণিত","অঙ্কের অনুশীলন"],["🎨","রঙের পাজল","রঙ মিলিয়ে খেলুন"],
+["🐾","প্রাণী কুইজ","প্রাণী সম্পর্কে জানুন"],["🌍","বিশ্ব কুইজ","সাধারণ জ্ঞান"],["⚽","ফুটবল কুইজ","ফুটবল জ্ঞান পরীক্ষা"],["🏀","বাস্কেটবল কুইজ","বাস্কেটবল কুইজ"]
 ];
-
-$("gameGrid").innerHTML=games.map((g,i)=>`
-<article class="game">
-<div class="emoji">${g[0]}</div>
-<h3>${i+1}. ${g[1]}</h3>
-<p class="muted">বিনোদনমূলক গেম</p>
-<button class="secondary" disabled>শিগগিরই চালু হবে</button>
-</article>`).join("");
-
-function friendly(e){
-const errors={
-"auth/invalid-email":"সঠিক ইমেইল লিখুন।",
-"auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।",
-"auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আছে।",
-"auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড সঠিক নয়।"
-};
-return errors[e.code]||"সমস্যা হয়েছে: "+e.message;
-}
-
-$("registerBtn").onclick=async()=>{
-try{
-const cred=await createUserWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-await setDoc(doc(db,"users",cred.user.uid),{
-uid:cred.user.uid,
-email:cred.user.email,
-balance:0,
-createdAt:serverTimestamp()
-});
-msg("authStatus","অ্যাকাউন্ট তৈরি হয়েছে।");
-}catch(e){msg("authStatus",friendly(e));}
-};
-
-$("loginBtn").onclick=async()=>{
-try{
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-msg("authStatus","লগইন সফল হয়েছে।");
-}catch(e){msg("authStatus",friendly(e));}
-};
-
-$("logoutBtn").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
-currentUser=user;
-$("signedOut").classList.toggle("hidden",!!user);
-$("signedIn").classList.toggle("hidden",!user);
-
-if(!user){
-$("balance").textContent="০";
-msg("userEmail","");
-msg("profileInfo","লগইন করলে তথ্য দেখা যাবে।");
-msg("requestList","কোনো তথ্য নেই।");
-return;
-}
-
-msg("userEmail",user.email);
-msg("profileInfo","লগইন: "+user.email);
-
-try{
-const snap=await getDoc(doc(db,"users",user.uid));
-if(snap.exists()){
-$("balance").textContent=
-Number(snap.data().balance||0).toLocaleString("bn-BD");
-}
-await loadRequests();
-}catch(e){
-msg("authStatus","ডেটা পড়া যায়নি: "+e.message);
-}
-});
-
-$("paymentBtn").onclick=async()=>{
-if(!currentUser){
-msg("paymentStatus","আগে লগইন করুন।");
-return;
-}
-
-const amount=Number($("amount").value);
-const trxId=$("trx").value.trim();
-const method=$("method").value;
-
-if(!Number.isInteger(amount)||amount<1||trxId.length<4){
-msg("paymentStatus","সঠিক পরিমাণ ও TrxID লিখুন।");
-return;
-}
-
-try{
-await addDoc(collection(db,"paymentRequests"),{
-uid:currentUser.uid,
-email:currentUser.email,
-amount:amount,
-method:method,
-trxId:trxId,
-status:"pending",
-createdAt:serverTimestamp()
-});
-
-msg("paymentStatus",
-"অনুরোধ জমা হয়েছে। অ্যাডমিন যাচাই না করা পর্যন্ত ব্যালেন্স যোগ হবে না।");
-
-$("amount").value="";
-$("trx").value="";
-await loadRequests();
-
-}catch(e){
-msg("paymentStatus","অনুরোধ জমা হয়নি: "+e.message);
-}
-};
-
-async function loadRequests(){
-if(!currentUser)return;
-
-const q=query(
-collection(db,"paymentRequests"),
-where("uid","==",currentUser.uid)
-);
-
-const snap=await getDocs(q);
-$("requestList").innerHTML="";
-
-if(snap.empty){
-msg("requestList","কোনো পেমেন্ট অনুরোধ নেই।");
-return;
-}
-
-snap.forEach(d=>{
-const x=d.data();
-const p=document.createElement("p");
-p.textContent=
-`${x.method} · ৳${x.amount} · ${x.trxId} · ${
-x.status==="pending"?"যাচাই অপেক্ষমাণ":x.status}`;
-$("requestList").appendChild(p);
-});
-}
+$("games").innerHTML=games.map((g,i)=>`<article class="game"><div><div class="emoji">${g[0]}</div><h3>${i+1}. ${g[1]}</h3><p>${g[2]}</p></div><button class="btn secondary" data-game="${i}">খেলুন</button></article>`).join("");
+$("games").addEventListener("click",e=>{const b=e.target.closest("[data-game]");if(!b)return;const g=games[+b.dataset.game];$("gameContent").innerHTML=`<div style="font-size:38px;margin-top:24px">${g[0]}</div><h2>${g[1]}</h2><p class="muted">${g[2]}</p><p>এই গেমের পূর্ণ খেলার সংস্করণ পরবর্তী আপডেটে যোগ করা হবে।</p>`;$("gameModal").classList.remove("hidden")});
+$("closeGame").onclick=()=>$("gameModal").classList.add("hidden");
+$("loginTab").onclick=()=>{mode="login";$("authBtn").textContent="লগইন";$("loginTab").className="btn";$("signupTab").className="btn secondary";};
+$("signupTab").onclick=()=>{mode="signup";$("authBtn").textContent="অ্যাকাউন্ট তৈরি করুন";$("signupTab").className="btn";$("loginTab").className="btn secondary";};
+$("authBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){msg("authMsg","সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");return}try{$("authBtn").disabled=true;if(mode==="signup"){const c=await createUserWithEmailAndPassword(auth,email,password);await setDoc(doc(db,"users",c.user.uid),{uid:c.user.uid,email:c.user.email,balance:0});}else await signInWithEmailAndPassword(auth,email,password);msg("authMsg","সফল হয়েছে");}catch(e){msg("authMsg","সমস্যা হয়েছে: "+(e.code||e.message));}finally{$("authBtn").disabled=false}};
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("headerUser").textContent=user.email;await loadUser();await loadRequests()}else{$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("headerUser").textContent="অতিথি"}});
+async function loadUser(){try{const s=await getDoc(doc(db,"users",currentUser.uid));if(!s.exists()){await setDoc(doc(db,"users",currentUser.uid),{uid:currentUser.uid,email:currentUser.email,balance:0});currentBalance=0}else{const v=s.data().balance;currentBalance=Number.isInteger(v)&&v>=0?v:0}$("balance").textContent=bn(currentBalance)}catch(e){msg("topupMsg","ব্যালেন্স লোড হয়নি: "+e.code)}}
+$("topupBtn").onclick=()=>$("topupPanel").classList.remove("hidden");
+$("closeTopup").onclick=()=>$("topupPanel").classList.add("hidden");
+$("submitRequest").onclick=async()=>{const amount=Number($("amount").value),method=$("method").value,trxId=$("trx").value.trim();if(!Number.isInteger(amount)||amount<1||amount>100000||trxId.length<4){msg("topupMsg","সঠিক পরিমাণ ও Transaction ID দিন।");return}try{$("submitRequest").disabled=true;await addDoc(collection(db,"paymentRequests"),{uid:currentUser.uid,email:currentUser.email,amount,method,trxId,status:"pending",createdAt:serverTimestamp()});msg("topupMsg","রিকোয়েস্ট জমা হয়েছে। প্রশাসক আসল পেমেন্ট যাচাই করবেন।");$("amount").value="";$("trx").value="";await loadRequests()}catch(e){msg("topupMsg","জমা হয়নি: "+e.code)}finally{$("submitRequest").disabled=false}};
+async function loadRequests(){try{const q=query(collection(db,"paymentRequests"),where("uid","==",currentUser.uid),orderBy("createdAt","desc"));const snap=await getDocs(q);$("myRequests").innerHTML=snap.empty?"এখনো কোনো রিকোয়েস্ট নেই।":snap.docs.map(d=>{const x=d.data();return `<div style="border-top:1px solid #383842;padding:9px 0">৳${x.amount} · ${x.method} · ${x.status==="pending"?"অপেক্ষমাণ":x.status==="approved"?"অনুমোদিত":"বাতিল"}<br><span class="muted">TrxID: ${escapeHtml(x.trxId||"")}</span></div>`}).join("")}catch(e){$("myRequests").textContent="রিকোয়েস্ট লোড হয়নি: "+e.code}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("refreshReq").onclick=loadRequests;
+$("logout").onclick=()=>signOut(auth);
+$("homeNav").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+$("gamesNav").onclick=()=>$("games").scrollIntoView({behavior:"smooth"});
+$("walletNav").onclick=()=>$("topupPanel").scrollIntoView({behavior:"smooth"});
+$("profileNav").onclick=()=>$("logout").scrollIntoView({behavior:"smooth"});
 </script>
-</body>
-</html>
+</body></html>
