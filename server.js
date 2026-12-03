@@ -33,14 +33,9 @@ async function requireAdmin(req, res, next) {
       return res.status(401).json({ error: "লগইন করুন।" });
     }
 
-    const user = await admin.auth().verifyIdToken(
-      header.slice(7)
-    );
+    const user = await admin.auth().verifyIdToken(header.slice(7));
 
-    if (
-      !user.email ||
-      user.email.toLowerCase() !== ADMIN_EMAIL
-    ) {
+    if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL) {
       return res.status(403).json({
         error: "আপনার অ্যাডমিন অনুমতি নেই।"
       });
@@ -48,8 +43,10 @@ async function requireAdmin(req, res, next) {
 
     req.adminUser = user;
     next();
+
   } catch (error) {
-    res.status(401).json({ error: "লগইন যাচাই হয়নি।" });
+    console.error("ADMIN AUTH ERROR:", error.code, error.message);
+    return res.status(401).json({ error: "লগইন যাচাই হয়নি।" });
   }
 }
 
@@ -74,8 +71,14 @@ app.get("/api/admin/requests", requireAdmin, async (req, res) => {
     }));
 
     res.json({ requests });
+
   } catch (error) {
-    res.status(500).json({ error: "রিকোয়েস্ট লোড হয়নি।" });
+    console.error("FIRESTORE LOAD ERROR:", error.code, error.message);
+
+    res.status(500).json({
+      error: "রিকোয়েস্ট লোড হয়নি।",
+      code: error.code || "UNKNOWN"
+    });
   }
 });
 
@@ -95,11 +98,7 @@ app.post("/api/admin/requests/:id/approve", requireAdmin, async (req, res) => {
 
       const amount = data.amount;
 
-      if (
-        !Number.isInteger(amount) ||
-        amount < 1 ||
-        amount > 100000
-      ) {
+      if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {
         throw new Error("টাকার পরিমাণ সঠিক নয়।");
       }
 
@@ -118,7 +117,9 @@ app.post("/api/admin/requests/:id/approve", requireAdmin, async (req, res) => {
       const userRef = db.collection("users").doc(data.uid);
       const userSnap = await tx.get(userRef);
 
-      if (!userSnap.exists) throw new Error("ব্যবহারকারী পাওয়া যায়নি।");
+      if (!userSnap.exists) {
+        throw new Error("ব্যবহারকারী পাওয়া যায়নি।");
+      }
 
       tx.update(userRef, {
         balance: admin.firestore.FieldValue.increment(amount)
@@ -137,7 +138,9 @@ app.post("/api/admin/requests/:id/approve", requireAdmin, async (req, res) => {
     });
 
     res.json({ ok: true, message: "অনুমোদন সফল হয়েছে।" });
+
   } catch (error) {
+    console.error("APPROVE ERROR:", error.code, error.message);
     res.status(400).json({ error: error.message });
   }
 });
@@ -161,7 +164,9 @@ app.post("/api/admin/requests/:id/reject", requireAdmin, async (req, res) => {
     });
 
     res.json({ ok: true, message: "রিকোয়েস্ট বাতিল হয়েছে।" });
+
   } catch (error) {
+    console.error("REJECT ERROR:", error.code, error.message);
     res.status(400).json({ error: error.message });
   }
 });
