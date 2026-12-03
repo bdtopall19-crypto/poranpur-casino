@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -7,16 +6,17 @@
 <title>পরানপুর অ্যাডমিন</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1327;color:white;font-family:Arial,sans-serif}
+body{margin:0;background:#0b1327;color:#fff;font-family:Arial,sans-serif}
 header{padding:18px;background:#111e38;color:#f4c75e;font-size:22px;font-weight:bold}
 main{max-width:800px;margin:auto;padding:15px}
 .panel,.item{background:#14213d;border:1px solid #314568;border-radius:13px;padding:16px;margin:12px 0}
 h2{color:#f4c75e}
 input{width:100%;padding:12px;margin:8px 0;background:#0c1830;color:white;border:1px solid #536887;border-radius:8px}
-button{padding:11px 14px;border:0;border-radius:8px;background:#f4c75e;color:#18233a;font-weight:bold;margin:5px}
+button{padding:11px 14px;border:0;border-radius:8px;background:#f4c75e;color:#18233a;font-weight:bold;margin:5px;cursor:pointer}
 .reject{background:#a33;color:white}
 .hidden{display:none}
-.muted{color:#bac6dc;font-size:13px}
+.muted{color:#bac6dc;font-size:13px;overflow-wrap:anywhere}
+.error{color:#ff9b9b}
 </style>
 </head>
 <body>
@@ -24,156 +24,171 @@ button{padding:11px 14px;border:0;border-radius:8px;background:#f4c75e;color:#18
 <main>
 <section class="panel" id="loginBox">
 <h2>অ্যাডমিন লগইন</h2>
-<input id="email" type="email" value="Bdtopall19@gmail.com" placeholder="ইমেইল">
-<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<input id="email" type="email" value="bdtopall19@gmail.com" placeholder="অ্যাডমিন ইমেইল" autocomplete="username">
+<input id="password" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password">
 <button id="loginBtn">লগইন</button>
-<p id="status" class="muted">আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+<p id="status" class="muted">শুধু নির্ধারিত অ্যাডমিন অ্যাকাউন্ট ব্যবহার করুন।</p>
 </section>
-
 <section class="panel hidden" id="adminBox">
 <h2>পেমেন্ট রিকোয়েস্ট</h2>
 <button id="refreshBtn">রিফ্রেশ</button>
 <button id="logoutBtn" class="reject">লগআউট</button>
-<p class="muted">টাকা সত্যিই পেয়েছেন কি না যাচাই করে তারপর অনুমোদন করবেন।</p>
+<p class="muted">bKash/Nagad-এ টাকা সত্যিই এসেছে এবং TrxID মিলেছে—নিজে যাচাই করার পরেই অনুমোদন করুন। অনুমোদনে শুধু বিনোদনের জন্য ভার্চুয়াল টাকা যোগ হবে; নগদ উত্তোলন বা জুয়া নয়।</p>
 <div id="requests">লোড হচ্ছে...</div>
 </section>
 </main>
-
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-import {
-getAuth,signInWithEmailAndPassword,
-onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-const firebaseConfig={
-apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
-authDomain:"md-morshed-video.firebaseapp.com",
-projectId:"md-morshed-video",
-storageBucket:"md-morshed-video.firebasestorage.app",
-messagingSenderId:"580588752961",
-appId:"1:580588752961:web:636ed6279a3c17c51536c0"
+const ADMIN_EMAIL = "bdtopall19@gmail.com";
+const firebaseConfig = {
+  apiKey: "AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+  authDomain: "md-morshed-video.firebaseapp.com",
+  projectId: "md-morshed-video",
+  storageBucket: "md-morshed-video.firebasestorage.app",
+  messagingSenderId: "580588752961",
+  appId: "1:580588752961:web:636ed6279a3c17c51536c0"
 };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
 
-const auth=getAuth(initializeApp(firebaseConfig));
-const $=id=>document.getElementById(id);
-let token="";
-
-function status(message){
-$("status").textContent=message;
+function showStatus(message, isError=false) {
+  $("status").textContent = message;
+  $("status").className = isError ? "muted error" : "muted";
 }
 
-async function api(url,method="GET"){
-const response=await fetch(url,{
-method,
-headers:{
-Authorization:"Bearer "+token,
-"Content-Type":"application/json"
-}
-});
-const data=await response.json();
-if(!response.ok)throw new Error((data.error||"সার্ভার সমস্যা")+(data.code?" (Error Code: "+data.code+")":""));
-return data;
-}
-
-$("loginBtn").onclick=async()=>{
-try{
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),
-$("password").value
-);
-status("লগইন হচ্ছে...");
-}catch(error){
-status("লগইন হয়নি: "+error.message);
-}
-};
-
-onAuthStateChanged(auth,async user=>{
-if(!user){
-token="";
-$("loginBox").classList.remove("hidden");
-$("adminBox").classList.add("hidden");
-return;
-}
-
-token=await user.getIdToken(true);
-
-try{
-await api("/api/admin/requests");
-$("loginBox").classList.add("hidden");
-$("adminBox").classList.remove("hidden");
-await loadRequests();
-}catch(error){
-status(error.message);
-await signOut(auth);
-}
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim().toLowerCase();
+  if (email !== ADMIN_EMAIL) {
+    showStatus("এই ইমেইলের অ্যাডমিন অনুমতি নেই।", true);
+    return;
+  }
+  try {
+    $("loginBtn").disabled = true;
+    await signInWithEmailAndPassword(auth, email, $("password").value);
+    showStatus("লগইন হচ্ছে...");
+  } catch (e) {
+    showStatus("লগইন হয়নি: " + (e.message || e.code), true);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 });
 
-async function loadRequests(){
-$("requests").textContent="লোড হচ্ছে...";
-
-try{
-const data=await api("/api/admin/requests");
-const area=$("requests");
-area.textContent="";
-
-if(!data.requests.length){
-area.textContent="কোনো অপেক্ষমাণ পেমেন্ট নেই।";
-return;
-}
-
-data.requests.forEach(item=>{
-const card=document.createElement("div");
-card.className="item";
-
-const title=document.createElement("h3");
-title.textContent="৳"+item.amount+" · "+item.method;
-card.append(title);
-
-const details=document.createElement("p");
-details.className="muted";
-details.textContent=
-"ইমেইল: "+item.email+
-" | TrxID: "+item.trxId;
-card.append(details);
-
-const approve=document.createElement("button");
-approve.textContent="যাচাই করে অনুমোদন";
-
-approve.onclick=async()=>{
-if(!confirm("টাকা সত্যিই পেয়েছেন এবং TrxID যাচাই করেছেন? অনুমোদন করলে ভার্চুয়াল টাকা যোগ হবে।"))return;
-try{
-await api("/api/admin/requests/"+encodeURIComponent(item.id)+"/approve","POST");
-alert("অনুমোদন সফল হয়েছে।");
-await loadRequests();
-}catch(error){alert(error.message);}
-};
-
-const reject=document.createElement("button");
-reject.textContent="বাতিল";
-reject.className="reject";
-
-reject.onclick=async()=>{
-if(!confirm("এই অনুরোধ বাতিল করবেন?"))return;
-try{
-await api("/api/admin/requests/"+encodeURIComponent(item.id)+"/reject","POST");
-await loadRequests();
-}catch(error){alert(error.message);}
-};
-
-card.append(approve,reject);
-area.append(card);
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginBox").classList.remove("hidden");
+    $("adminBox").classList.add("hidden");
+    return;
+  }
+  if ((user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    await signOut(auth);
+    showStatus("এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।", true);
+    return;
+  }
+  $("loginBox").classList.add("hidden");
+  $("adminBox").classList.remove("hidden");
+  await loadRequests();
 });
 
-}catch(error){
-$("requests").textContent=error.message;
-}
+async function loadRequests() {
+  const area = $("requests");
+  area.textContent = "লোড হচ্ছে...";
+  try {
+    const q = query(collection(db, "paymentRequests"), where("status", "==", "pending"));
+    const snap = await getDocs(q);
+    area.textContent = "";
+    if (snap.empty) {
+      area.textContent = "কোনো অপেক্ষমাণ পেমেন্ট নেই।";
+      return;
+    }
+    snap.forEach(requestDoc => {
+      const item = requestDoc.data();
+      const card = document.createElement("div");
+      card.className = "item";
+      const heading = document.createElement("h3");
+      heading.textContent = "৳" + item.amount + " · " + (item.method || "পেমেন্ট");
+      card.append(heading);
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent = "ইমেইল: " + (item.email || "নেই") + " | TrxID: " + (item.trxId || "নেই") + " | UID: " + (item.uid || "নেই");
+      card.append(details);
+      const approve = document.createElement("button");
+      approve.textContent = "যাচাই করে অনুমোদন";
+      approve.addEventListener("click", async () => {
+        if (!confirm("আপনি কি bKash/Nagad অ্যাকাউন্টে টাকা ও TrxID নিজে যাচাই করেছেন? শুধু সত্যি টাকা পাওয়া নিশ্চিত হলে অনুমোদন করুন।")) return;
+        approve.disabled = true;
+        try {
+          await approveRequest(requestDoc.id);
+          alert("অনুমোদন হয়েছে। ভার্চুয়াল টাকা যোগ হয়েছে।");
+          await loadRequests();
+        } catch (e) {
+          alert("অনুমোদন হয়নি: " + (e.message || e.code));
+          approve.disabled = false;
+        }
+      });
+      const reject = document.createElement("button");
+      reject.className = "reject";
+      reject.textContent = "বাতিল";
+      reject.addEventListener("click", async () => {
+        if (!confirm("এই পেমেন্ট রিকোয়েস্ট বাতিল করবেন?")) return;
+        reject.disabled = true;
+        try {
+          await rejectRequest(requestDoc.id);
+          await loadRequests();
+        } catch (e) {
+          alert("বাতিল হয়নি: " + (e.message || e.code));
+          reject.disabled = false;
+        }
+      });
+      card.append(approve, reject);
+      area.append(card);
+    });
+  } catch (e) {
+    area.textContent = "রিকোয়েস্ট লোড হয়নি: " + (e.message || e.code || "অজানা সমস্যা");
+  }
 }
 
-$("refreshBtn").onclick=loadRequests;
-$("logoutBtn").onclick=()=>signOut(auth);
+async function approveRequest(requestId) {
+  const requestRef = doc(db, "paymentRequests", requestId);
+  await runTransaction(db, async tx => {
+    const requestSnap = await tx.get(requestRef);
+    if (!requestSnap.exists()) throw new Error("রিকোয়েস্ট পাওয়া যায়নি।");
+    const data = requestSnap.data();
+    if (data.status !== "pending") throw new Error("রিকোয়েস্ট আগেই প্রসেস হয়েছে।");
+    const amount = data.amount;
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) throw new Error("পরিমাণ সঠিক নয়।");
+    if (!data.uid) throw new Error("ব্যবহারকারীর UID নেই।");
+    const trxKey = String(data.trxId || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (trxKey.length < 4) throw new Error("Transaction ID সঠিক নয়।");
+    const userRef = doc(db, "users", data.uid);
+    const usedRef = doc(db, "usedTransactions", trxKey);
+    const userSnap = await tx.get(userRef);
+    const usedSnap = await tx.get(usedRef);
+    if (!userSnap.exists()) throw new Error("ব্যবহারকারী পাওয়া যায়নি।");
+    if (usedSnap.exists()) throw new Error("এই Transaction ID আগে ব্যবহার হয়েছে।");
+    const currentBalance = userSnap.data().balance;
+    if (!Number.isInteger(currentBalance) || currentBalance < 0) throw new Error("ব্যবহারকারীর ব্যালেন্স সঠিক নয়।");
+    tx.update(userRef, { balance: currentBalance + amount });
+    tx.update(requestRef, { status: "approved", reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.uid });
+    tx.set(usedRef, { requestId, createdAt: serverTimestamp() });
+  });
+}
+
+async function rejectRequest(requestId) {
+  const requestRef = doc(db, "paymentRequests", requestId);
+  await runTransaction(db, async tx => {
+    const snap = await tx.get(requestRef);
+    if (!snap.exists() || snap.data().status !== "pending") throw new Error("রিকোয়েস্ট নেই বা আগেই প্রসেস হয়েছে।");
+    tx.update(requestRef, { status: "rejected", reviewedAt: serverTimestamp(), reviewedBy: auth.currentUser.uid });
+  });
+}
+
+$("refreshBtn").addEventListener("click", loadRequests);
+$("logoutBtn").addEventListener("click", () => signOut(auth));
 </script>
 </body>
 </html>
