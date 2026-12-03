@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>পরানপুর অ্যাডমিন</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1327;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#111e38;color:#f4c75e;font-size:22px;font-weight:bold}
+main{max-width:800px;margin:auto;padding:15px}
+.panel,.item{background:#14213d;border:1px solid #314568;border-radius:13px;padding:16px;margin:12px 0}
+h2{color:#f4c75e}
+input{width:100%;padding:12px;margin:8px 0;background:#0c1830;color:white;border:1px solid #536887;border-radius:8px}
+button{padding:11px 14px;border:0;border-radius:8px;background:#f4c75e;color:#18233a;font-weight:bold;margin:5px}
+.reject{background:#a33;color:white}
+.hidden{display:none}
+.muted{color:#bac6dc;font-size:13px}
+</style>
+</head>
+<body>
+<header>♠ পরানপুর অ্যাডমিন প্যানেল</header>
+<main>
+<section class="panel" id="loginBox">
+<h2>অ্যাডমিন লগইন</h2>
+<input id="email" type="email" value="Bdtopall19@gmail.com" placeholder="ইমেইল">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn">লগইন</button>
+<p id="status" class="muted">আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+</section>
+
+<section class="panel hidden" id="adminBox">
+<h2>পেমেন্ট রিকোয়েস্ট</h2>
+<button id="refreshBtn">রিফ্রেশ</button>
+<button id="logoutBtn" class="reject">লগআউট</button>
+<p class="muted">টাকা সত্যিই পেয়েছেন কি না যাচাই করে তারপর অনুমোদন করবেন।</p>
+<div id="requests">লোড হচ্ছে...</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getAuth,signInWithEmailAndPassword,
+onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+authDomain:"md-morshed-video.firebaseapp.com",
+projectId:"md-morshed-video",
+storageBucket:"md-morshed-video.firebasestorage.app",
+messagingSenderId:"580588752961",
+appId:"1:580588752961:web:636ed6279a3c17c51536c0"
+};
+
+const auth=getAuth(initializeApp(firebaseConfig));
+const $=id=>document.getElementById(id);
+let token="";
+
+function status(message){
+$("status").textContent=message;
+}
+
+async function api(url,method="GET"){
+const response=await fetch(url,{
+method,
+headers:{
+Authorization:"Bearer "+token,
+"Content-Type":"application/json"
+}
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"সার্ভার সমস্যা");
+return data;
+}
+
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,$("email").value.trim(),
+$("password").value
+);
+status("লগইন হচ্ছে...");
+}catch(error){
+status("লগইন হয়নি: "+error.message);
+}
+};
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+token="";
+$("loginBox").classList.remove("hidden");
+$("adminBox").classList.add("hidden");
+return;
+}
+
+token=await user.getIdToken(true);
+
+try{
+await api("/api/admin/requests");
+$("loginBox").classList.add("hidden");
+$("adminBox").classList.remove("hidden");
+await loadRequests();
+}catch(error){
+status(error.message);
+await signOut(auth);
+}
+});
+
+async function loadRequests(){
+$("requests").textContent="লোড হচ্ছে...";
+
+try{
+const data=await api("/api/admin/requests");
+const area=$("requests");
+area.textContent="";
+
+if(!data.requests.length){
+area.textContent="কোনো অপেক্ষমাণ পেমেন্ট নেই।";
+return;
+}
+
+data.requests.forEach(item=>{
+const card=document.createElement("div");
+card.className="item";
+
+const title=document.createElement("h3");
+title.textContent="৳"+item.amount+" · "+item.method;
+card.append(title);
+
+const details=document.createElement("p");
+details.className="muted";
+details.textContent=
+"ইমেইল: "+item.email+
+" | TrxID: "+item.trxId;
+card.append(details);
+
+const approve=document.createElement("button");
+approve.textContent="যাচাই করে অনুমোদন";
+
+approve.onclick=async()=>{
+if(!confirm("টাকা সত্যিই পেয়েছেন এবং TrxID যাচাই করেছেন? অনুমোদন করলে ভার্চুয়াল টাকা যোগ হবে।"))return;
+try{
+await api("/api/admin/requests/"+encodeURIComponent(item.id)+"/approve","POST");
+alert("অনুমোদন সফল হয়েছে।");
+await loadRequests();
+}catch(error){alert(error.message);}
+};
+
+const reject=document.createElement("button");
+reject.textContent="বাতিল";
+reject.className="reject";
+
+reject.onclick=async()=>{
+if(!confirm("এই অনুরোধ বাতিল করবেন?"))return;
+try{
+await api("/api/admin/requests/"+encodeURIComponent(item.id)+"/reject","POST");
+await loadRequests();
+}catch(error){alert(error.message);}
+};
+
+card.append(approve,reject);
+area.append(card);
+});
+
+}catch(error){
+$("requests").textContent=error.message;
+}
+}
+
+$("refreshBtn").onclick=loadRequests;
+$("logoutBtn").onclick=()=>signOut(auth);
+</script>
+</body>
+</html>
