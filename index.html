@@ -16,13 +16,14 @@
 *{box-sizing:border-box}
 :root{--bg:#101014;--panel:#1b1b22;--gold:#f5c451;--muted:#aaa}
 body{margin:0;background:var(--bg);color:white;font-family:Arial,"Noto Sans Bengali",sans-serif}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:#15151c;border-bottom:1px solid #333;padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
+header{position:sticky;top:0;z-index:5;background:#15151c;border-bottom:1px solid #333;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .logo{font-size:22px;font-weight:900;color:var(--gold)}
-.header-right{display:flex;gap:8px;align-items:center}
+.header-right{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .balance{background:#28251b;border:1px solid #6e5724;padding:8px 10px;border-radius:20px;color:var(--gold);font-size:12px}
 .small-btn{background:#292933;color:white;border:1px solid #444;padding:8px 10px;border-radius:9px}
+.wallet-btn{background:linear-gradient(100deg,#f5c451,#d9951c);color:#211805;border:0;padding:9px 11px;border-radius:9px;font-weight:bold}
 main{max-width:1000px;margin:auto;padding:15px}
 .hero{background:linear-gradient(125deg,#3a2b0d,#17171d 65%);border:1px solid #70551f;border-radius:20px;padding:22px;margin-bottom:18px}
 .hero h1{margin:0 0 8px;color:var(--gold);font-size:26px}
@@ -65,7 +66,7 @@ main{max-width:1000px;margin:auto;padding:15px}
 .runner{height:180px;background:linear-gradient(#24243a,#15151c);border-radius:12px;position:relative;overflow:hidden;margin:15px 0}
 .runner-player{position:absolute;bottom:15px;left:25%;font-size:35px}
 .runner-obstacle{position:absolute;bottom:15px;right:10%;font-size:30px}
-input{background:#101014;border:1px solid #555;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}
+input,select{background:#101014;border:1px solid #555;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}
 .auth-box{max-width:380px;margin:auto;padding:20px;background:#202029;border:1px solid #665022;border-radius:17px}
 .auth-box h2{color:var(--gold)}
 #raceCanvas{width:100%;height:min(58vh,430px);min-height:280px;display:block;border-radius:12px;background:#111;touch-action:none}
@@ -74,6 +75,11 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
 .race-controls button{margin:0;min-height:55px;font-size:13px;touch-action:none}
 .race-start{width:100%}
 .race-help{font-size:12px;color:#aaa;line-height:1.6}
+.payment-card{background:#25252e;border:1px solid #665022;border-radius:13px;padding:14px;margin:12px 0;text-align:left}
+.payment-number{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101014;padding:10px;border-radius:9px;margin-top:8px}
+.payment-number button{background:#f5c451;color:#211805;border:0;border-radius:7px;padding:7px 10px;font-weight:bold}
+.payment-input{width:100%;padding:12px;background:#101014;color:white;border:1px solid #555;border-radius:9px;margin:7px 0 12px}
+.payment-label{display:block;text-align:left;font-size:13px;color:#ddd;margin-top:10px}
 @media(min-width:650px){.game-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -83,6 +89,7 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
  <div class="logo">পরানপুর</div>
  <div class="header-right">
   <div class="balance">৳ <span id="balance">0</span> ভার্চুয়াল টাকা</div>
+  <button class="wallet-btn" onclick="openPayment()">৳ টাকা যোগ</button>
   <button class="small-btn" onclick="logout()">লগআউট</button>
  </div>
 </header>
@@ -122,6 +129,52 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
    <p id="profileEmail"></p>
    <p>ভার্চুয়াল টাকা: ৳<span id="profileBalance">0</span></p>
    <p style="color:#aaa;font-size:12px">এটি বিনোদনের জন্য প্রদর্শিত ভার্চুয়াল ব্যালেন্স।</p>
+   <button class="action-btn" onclick="closeProfile();openPayment()">৳ টাকা যোগ</button>
+  </div>
+ </div>
+</div>
+
+<!-- Payment modal -->
+<div class="modal" id="paymentModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2>ওয়ালেট টপ-আপ</h2>
+   <button class="close" onclick="closePayment()">বন্ধ ✕</button>
+  </div>
+  <div class="game-content">
+   <p>নিচের নম্বরে পেমেন্ট করার আগে প্রাপকের তথ্য যাচাই করুন।</p>
+
+   <div class="payment-card">
+    <h3 style="color:#e66b91">বিকাশ</h3>
+    <div class="payment-number">
+     <strong>01302582736</strong>
+     <button onclick="copyPaymentNumber('01302582736')">কপি</button>
+    </div>
+   </div>
+
+   <div class="payment-card">
+    <h3 style="color:#f5c451">নগদ</h3>
+    <div class="payment-number">
+     <strong>01950512523</strong>
+     <button onclick="copyPaymentNumber('01950512523')">কপি</button>
+    </div>
+   </div>
+
+   <label class="payment-label" for="paymentMethod">পেমেন্ট মাধ্যম</label>
+   <select id="paymentMethod" class="payment-input">
+    <option value="bKash">বিকাশ</option>
+    <option value="Nagad">নগদ</option>
+   </select>
+
+   <label class="payment-label" for="paymentAmount">পেমেন্টের পরিমাণ (টাকা)</label>
+   <input class="payment-input" id="paymentAmount" type="number" min="1" max="100000" placeholder="যেমন ১০০">
+
+   <label class="payment-label" for="paymentTrx">Transaction ID (TrxID)</label>
+   <input class="payment-input" id="paymentTrx" type="text" maxlength="80" placeholder="আপনার TrxID লিখুন">
+
+   <button class="action-btn" id="paymentSubmit" style="width:100%" onclick="submitPaymentRequest()">পেমেন্ট রিকোয়েস্ট জমা দিন</button>
+   <p id="paymentMessage" style="color:#f5c451;font-size:13px;line-height:1.7"></p>
+   <p class="note">পেমেন্ট যাচাই না হওয়া পর্যন্ত ভার্চুয়াল টাকা যোগ হবে না। এটি নগদে উত্তোলন বা নগদ পুরস্কারের জন্য ব্যবহারযোগ্য নয়।</p>
   </div>
  </div>
 </div>
@@ -177,11 +230,13 @@ let playerName="অতিথি";
 let currentUser=null;
 let authMode="register";
 let virtualBalance=0;
+let runnerTimer=null;
 
 function updateBalance(){
  document.getElementById("balance").textContent=virtualBalance;
  document.getElementById("profileBalance").textContent=virtualBalance;
 }
+
 function renderGames(){
  document.getElementById("gameGrid").innerHTML=games.map(g=>`
  <div class="game-card">
@@ -189,8 +244,10 @@ function renderGames(){
   <button class="play-btn" onclick="openGame(${g.id})">খেলুন</button>
  </div>`).join("");
 }
+
 function showHome(){document.getElementById("home").scrollIntoView({behavior:"smooth"})}
 function showGames(){showHome()}
+
 function openProfile(){
  document.getElementById("profileName").textContent=playerName;
  document.getElementById("profileEmail").textContent=currentUser?.email||"";
@@ -218,11 +275,15 @@ async function submitAuth(){
  const password=document.getElementById("authPassword").value;
  const message=document.getElementById("authMessage");
  const btn=document.getElementById("authSubmit");
+
  if(!email||password.length<6||(authMode==="register"&&!name)){
-  message.textContent="সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return;
+  message.textContent="সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+  return;
  }
+
  btn.disabled=true;
  message.textContent="অপেক্ষা করুন...";
+
  try{
   if(authMode==="register"){
    const result=await auth.createUserWithEmailAndPassword(email,password);
@@ -253,11 +314,15 @@ async function submitAuth(){
    "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"
   };
   message.textContent=errors[error.code]||error.message;
- }finally{btn.disabled=false;}
+ }finally{
+  btn.disabled=false;
+ }
 }
+
 async function logout(){
  try{await auth.signOut()}catch(e){alert(e.message)}
 }
+
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
  if(user){
@@ -293,6 +358,7 @@ function openGame(id){
  const handlers=[cardGame,slotGame,diceGame,wheelGame,fruitGame,memoryGame,puzzleGame,bubbleGame,ticTacToe,runnerGame,carRaceGame];
  handlers[id](c);
 }
+
 function showResult(text){
  const el=document.getElementById("gameResult");
  if(el)el.textContent=text;
@@ -355,7 +421,12 @@ function spinWheel(){
  const options=["🔴 লাল","🟡 হলুদ","🟢 সবুজ","🔵 নীল","🟣 বেগুনি","⭐ সোনালি"];
  const w=document.getElementById("wheel");
  w.style.transform="rotate(720deg)";
- setTimeout(()=>{if(document.getElementById("wheel")){w.style.transform="rotate(0deg)";showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)])}},450);
+ setTimeout(()=>{
+  if(document.getElementById("wheel")){
+   w.style.transform="rotate(0deg)";
+   showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)]);
+  }
+ },450);
 }
 
 /* ৫. ফল মিলাও */
@@ -377,7 +448,10 @@ function fruitGame(c){
    if(matched===16)showResult("সব ফল মিলেছে!");
   }else{
    lock=true;const old=first;first=null;
-   setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700);
+   setTimeout(()=>{
+    old.textContent="?";b.textContent="?";
+    old.classList.remove("open");b.classList.remove("open");lock=false;
+   },700);
   }
  });
 }
@@ -401,7 +475,10 @@ function memoryGame(c){
    if(matched===16)showResult("সব জোড়া মিলেছে!");
   }else{
    lock=true;const old=first;first=null;
-   setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700);
+   setTimeout(()=>{
+    old.textContent="?";b.textContent="?";
+    old.classList.remove("open");b.classList.remove("open");lock=false;
+   },700);
   }
  });
 }
@@ -425,7 +502,8 @@ function puzzleGame(c){
   grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
    const z=nums.indexOf(0);
    if(Math.abs(i-z)===3||(Math.floor(i/3)===Math.floor(z/3)&&Math.abs(i-z)===1)){
-    [nums[i],nums[z]]=[nums[z],nums[i]];draw();
+    [nums[i],nums[z]]=[nums[z],nums[i]];
+    draw();
     if(nums.join(",")==="1,2,3,4,5,6,7,8,0")showResult("পাজল সম্পূর্ণ!");
    }
   });
@@ -472,20 +550,23 @@ function ticTacToe(c){
  }
  function finish(){
   const w=winner();
-  if(w){over=true;showResult(w==="X"?"আপনি জিতেছেন!":w==="O"?"কম্পিউটার জিতেছে!":"ড্র হয়েছে!")}
+  if(w){
+   over=true;
+   showResult(w==="X"?"আপনি জিতেছেন!":w==="O"?"কম্পিউটার জিতেছে!":"ড্র হয়েছে!");
+  }
  }
  function move(i){
   if(over||board[i])return;
   board[i]="X";draw();finish();if(over)return;
   const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
   if(!empty.length)return;
-  board[empty[Math.floor(Math.random()*empty.length)]]="O";draw();finish();
+  board[empty[Math.floor(Math.random()*empty.length)]]="O";
+  draw();finish();
  }
  draw();
 }
 
 /* ১০. রানার চ্যালেঞ্জ */
-let runnerTimer=null;
 function runnerGame(c){
  c.innerHTML=`<p>জাম্প চাপুন এবং বাধা এড়ান।</p>
  <div class="result" id="gameResult">স্কোর: ০</div>
@@ -495,18 +576,26 @@ function runnerGame(c){
  let score=0,jumping=false,alive=true,pos=10;
  const player=document.getElementById("runnerPlayer");
  const obstacle=document.getElementById("runnerObstacle");
+
  document.getElementById("jumpBtn").onclick=()=>{
   if(jumping||!alive)return;
   jumping=true;player.style.bottom="90px";
-  setTimeout(()=>{player.style.bottom="15px";jumping=false},450);
+  setTimeout(()=>{
+   player.style.bottom="15px";
+   jumping=false;
+  },450);
  };
+
  clearInterval(runnerTimer);
  runnerTimer=setInterval(()=>{
   if(!alive){clearInterval(runnerTimer);return}
-  pos+=8;if(pos>100)pos=-5;
+  pos+=8;
+  if(pos>100)pos=-5;
   obstacle.style.right=pos+"%";
   if(pos>20&&pos<38&&!jumping){
-   alive=false;clearInterval(runnerTimer);showResult("গেম শেষ! স্কোর: "+score);return;
+   alive=false;clearInterval(runnerTimer);
+   showResult("গেম শেষ! স্কোর: "+score);
+   return;
   }
   if(pos===-5){score++;showResult("স্কোর: "+score)}
  },100);
@@ -528,6 +617,7 @@ function makeBox(w,h,d,color,x,y,z,scene){
  scene.add(mesh);
  return mesh;
 }
+
 function makeCar(color,x,z,scene){
  const group=new THREE.Group();
  makeBox(1.15,.42,2.0,color,0,.45,0,group);
@@ -546,12 +636,14 @@ function makeCar(color,x,z,scene){
  scene.add(group);
  return group;
 }
+
 function carRaceGame(c){
  stopRace();
  if(!window.THREE){
   c.innerHTML="<p>3D লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>";
   return;
  }
+
  c.innerHTML=`
  <div class="race-hud"><span>🏁 স্কোর: <b id="raceScore">0</b></span><span>⚡ গতি: <b id="raceSpeed">0</b></span></div>
  <canvas id="raceCanvas"></canvas>
@@ -566,6 +658,7 @@ function carRaceGame(c){
  <button id="raceNitro" style="width:100%">⚡ নাইট্রো</button>
  <p class="race-help">বাম–ডান দিয়ে গাড়ি ঘোরান। গতি দিয়ে সামনে যান। অন্য গাড়িতে ধাক্কা লাগলে রেস শেষ হবে। কম্পিউটারে Arrow key ব্যবহার করুন।</p>
  `;
+
  raceCanvas=document.getElementById("raceCanvas");
  try{
   initRace3D();
@@ -590,8 +683,6 @@ function bindRaceButton(id,key){
 }
 
 function initRace3D(){
- /* এখানে stopRace() রাখা যাবে না।
-    এটি raceCanvas মুছে ফেলত এবং 3D রেন্ডার বন্ধ করত। */
  raceScene=new THREE.Scene();
  raceScene.background=new THREE.Color(0x87ceeb);
  raceScene.fog=new THREE.Fog(0x87ceeb,25,115);
@@ -624,6 +715,7 @@ function initRace3D(){
  for(const x of [-2.4,2.4]){
   makeBox(.13,.16,180,0xffffff,x,.09,-75,raceScene);
  }
+
  raceRoadLines=[];
  for(let i=0;i<22;i++){
   const line=makeBox(.12,.025,3,0xf5f5f5,0,.075,-i*7,raceScene);
@@ -644,6 +736,7 @@ function initRace3D(){
    raceTrees.push({trunk,leaves});
   }
  }
+
  raceCar=makeCar(0xd92727,0,3,raceScene);
  raceTraffic=[];
  resizeRace();
@@ -697,6 +790,7 @@ function raceLoop(time){
    line.position.z+=speed*24*dt;
    if(line.position.z>8)line.position.z-=154;
   });
+
   raceTrees.forEach(tree=>{
    tree.trunk.position.z+=speed*24*dt;
    tree.leaves.position.z+=speed*24*dt;
@@ -711,6 +805,7 @@ function raceLoop(time){
    spawnTraffic();
    raceSpawn=0;
   }
+
   for(let i=raceTraffic.length-1;i>=0;i--){
    const car=raceTraffic[i];
    car.position.z+=speed*25*dt;
@@ -726,12 +821,14 @@ function raceLoop(time){
     break;
    }
   }
+
   const scoreEl=document.getElementById("raceScore");
   const speedEl=document.getElementById("raceSpeed");
   if(scoreEl)scoreEl.textContent=raceScore;
   if(speedEl)speedEl.textContent=Math.round(speed*100);
   raceCamera.position.x+=(raceCar.position.x*.45-raceCamera.position.x)*dt*2;
  }
+
  if(raceRenderer&&raceScene)raceRenderer.render(raceScene,raceCamera);
 }
 
@@ -757,12 +854,15 @@ function endRace(){
 function stopRace(){
  raceRunning=false;
  raceKeys={left:false,right:false,gas:false,brake:false,nitro:false};
+
  if(raceAnimation)cancelAnimationFrame(raceAnimation);
  raceAnimation=null;
+
  if(raceRenderer){
   raceRenderer.dispose();
   raceRenderer=null;
  }
+
  if(raceScene){
   raceScene.traverse(obj=>{
    if(obj.geometry)obj.geometry.dispose();
@@ -773,6 +873,7 @@ function stopRace(){
   });
   raceScene=null;
  }
+
  raceCamera=null;
  raceCar=null;
  raceTraffic=[];
@@ -780,6 +881,83 @@ function stopRace(){
  raceTrees=[];
  raceCanvas=null;
  window.removeEventListener("resize",resizeRace);
+}
+
+/* ==================================
+   বিকাশ ও নগদ পেমেন্ট রিকোয়েস্ট
+================================== */
+
+function openPayment(){
+ if(!currentUser){
+  alert("প্রথমে লগইন করুন।");
+  return;
+ }
+ document.getElementById("paymentModal").classList.add("show");
+ document.getElementById("paymentMessage").textContent="";
+}
+
+function closePayment(){
+ document.getElementById("paymentModal").classList.remove("show");
+}
+
+async function copyPaymentNumber(number){
+ try{
+  await navigator.clipboard.writeText(number);
+  alert("নম্বর কপি হয়েছে: "+number);
+ }catch(error){
+  prompt("নম্বরটি কপি করুন:",number);
+ }
+}
+
+async function submitPaymentRequest(){
+ if(!currentUser){
+  alert("প্রথমে লগইন করুন।");
+  return;
+ }
+
+ const method=document.getElementById("paymentMethod").value;
+ const amount=Number(document.getElementById("paymentAmount").value);
+ const trxId=document.getElementById("paymentTrx").value.trim();
+ const message=document.getElementById("paymentMessage");
+ const button=document.getElementById("paymentSubmit");
+
+ const accountNumber=method==="bKash"?"01302582736":"01950512523";
+
+ if(!Number.isInteger(amount)||amount<1||amount>100000){
+  message.textContent="সঠিক টাকার পরিমাণ লিখুন।";
+  return;
+ }
+
+ if(trxId.length<4){
+  message.textContent="সঠিক Transaction ID লিখুন।";
+  return;
+ }
+
+ button.disabled=true;
+ message.textContent="রিকোয়েস্ট জমা হচ্ছে...";
+
+ try{
+  await db.collection("paymentRequests").add({
+   uid:currentUser.uid,
+   email:currentUser.email||"",
+   name:playerName,
+   method:method,
+   accountNumber:accountNumber,
+   amount:amount,
+   trxId:trxId,
+   status:"pending",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  message.textContent="রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন পেমেন্ট যাচাই করে অনুমোদন করবেন।";
+  document.getElementById("paymentAmount").value="";
+  document.getElementById("paymentTrx").value="";
+
+ }catch(error){
+  message.textContent="সমস্যা হয়েছে: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
 }
 
 /* শুরু */
