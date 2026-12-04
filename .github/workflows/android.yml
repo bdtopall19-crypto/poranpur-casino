@@ -1,57 +1,102 @@
 
-name: Poranpur Android APK Build
+name: Poranpur Android Release APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
-      - name: Setup Java 21
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: '22'
 
-      - name: Install project dependencies
-        run: npm install
-
-      - name: Install Capacitor
+      - name: Install dependencies
         run: |
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/splash-screen@7 @capacitor/assets sharp
 
-      - name: Prepare website files
+      - name: Prepare web files
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
+
+      - name: Create custom icon and splash images
+        run: |
+          node <<'NODE'
+          const sharp = require('sharp');
+
+          const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+          <rect width="1024" height="1024" rx="220" fill="#101014"/>
+          <path d="M512 100 820 230v250c0 210-130 350-308 440-178-90-308-230-308-440V230z" fill="#171717" stroke="#e5b94e" stroke-width="26"/>
+          <path d="M370 700V320h170c110 0 175 65 175 165s-70 165-180 165h-70v50z" fill="#f5d77b"/>
+          <path d="M465 520h75c55 0 85-25 85-70s-30-70-85-70h-75z" fill="#101014"/>
+          </svg>`;
+
+          const splash = `<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732">
+          <rect width="2732" height="2732" fill="#101014"/>
+          <circle cx="1366" cy="1100" r="650" fill="#e5b94e" opacity=".08"/>
+          <path d="M1366 420 1740 570v310c0 260-150 440-374 560-224-120-374-300-374-560V570z" fill="#171717" stroke="#e5b94e" stroke-width="35"/>
+          <text x="1366" y="1130" font-size="550" font-weight="bold" fill="#f5d77b" text-anchor="middle" font-family="Arial">P</text>
+          <text x="1366" y="1450" font-size="155" font-weight="bold" fill="#e5b94e" text-anchor="middle" font-family="Arial">PORANPUR</text>
+          <text x="1366" y="1580" font-size="65" fill="#d8c28c" text-anchor="middle" font-family="Arial">GAMES &amp; ENTERTAINMENT</text>
+          </svg>`;
+
+          (async () => {
+            await sharp(Buffer.from(icon))
+              .png().toFile('assets/icon.png');
+            await sharp(Buffer.from(splash))
+              .png().toFile('assets/splash.png');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
 
       - name: Create Android project
         run: npx cap add android
 
-      - name: Sync Android project
+      - name: Generate Android icon and splash
+        run: npx capacitor-assets generate --android
+
+      - name: Sync Android
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Configure test signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          target = "release {"
+          if target not in s:
+              raise SystemExit("Release build configuration not found")
+          s = s.replace(
+              target,
+              target + "\n            signingConfig signingConfigs.debug",
+              1
+          )
+          p.write_text(s)
+          PY
+
+      - name: Build Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Poranpur-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Poranpur-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
