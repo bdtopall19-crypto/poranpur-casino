@@ -1,815 +1,787 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101014">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090a10">
 <title>পরানপুর</title>
-
 <style>
 :root{
-  --bg:#101014;--panel:#1b1b22;--panel2:#24242d;
-  --gold:#f5c451;--muted:#a7a7b2;--line:#34343e;
+--bg:#090a10;
+--panel:#171c29;
+--gold:#f5c451;
+--gold2:#ffe5a0;
+--text:#fff;
+--muted:#aab2c4;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:white;
-  font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif
+margin:0;background:radial-gradient(ellipse at top,#382b15,#101522 45%,#090a10);
+color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif;
 }
-button,input,select{font:inherit}
-button{cursor:pointer;border:0}
-button:disabled{opacity:.6;cursor:not-allowed}
+button,input{font:inherit}
+button{cursor:pointer;transition:.2s}
+button:active{transform:scale(.96)}
 header{
-  position:sticky;top:0;z-index:5;background:#15151bf2;
-  border-bottom:1px solid var(--line);padding:12px 16px;
-  display:flex;align-items:center;justify-content:space-between
+position:sticky;top:0;z-index:5;
+background:#0c1019ed;backdrop-filter:blur(15px);
+padding:14px 17px;border-bottom:1px solid #665323;
+display:flex;justify-content:space-between;align-items:center;
 }
-.brand{font-size:23px;font-weight:900;color:var(--gold)}
+.brand{font-size:25px;font-weight:1000;color:var(--gold)}
 .sub{font-size:11px;color:var(--muted)}
-.pill{background:#2b2618;border:1px solid #665323;color:var(--gold);
-  border-radius:20px;padding:8px 12px;font-weight:700}
-main{max-width:900px;margin:auto;padding:16px 14px 90px}
+.pill{background:#302715;border:1px solid #8a6a2b;
+padding:8px 12px;border-radius:30px;color:var(--gold2)}
+main{max-width:950px;margin:auto;padding:16px 13px 100px}
 .hero{
-  background:linear-gradient(130deg,#3c2c0f,#211b13 60%,#1b1b22);
-  border:1px solid #655027;border-radius:18px;padding:20px;margin:4px 0 18px
+background:linear-gradient(120deg,#513b17,#20202b);
+border:1px solid #a27c36;border-radius:22px;
+padding:24px 19px;margin-bottom:18px;
+box-shadow:0 12px 35px #0006;
 }
-.hero h1{margin:0 0 7px;font-size:25px}
-.hero p{margin:0;color:#e5d6b0;font-size:13px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.balance{background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:14px;margin-bottom:16px}
-.balance strong{font-size:24px;color:var(--gold)}
-.muted{color:var(--muted);font-size:12px}
-.btn{background:var(--gold);color:#211a0b;border-radius:10px;padding:10px 14px;font-weight:800}
-.btn.secondary{background:#30303a;color:white;border:1px solid #4a4a56}
-.btn.danger{background:#56242c;color:#ffdce0;border:1px solid #8c3d48}
-.section-title{font-size:18px;margin:20px 2px 12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.game{
-  background:var(--panel);border:1px solid #665323;border-radius:15px;
-  padding:13px;min-height:145px;display:flex;flex-direction:column;
-  justify-content:space-between
+.hero h1{margin:0 0 8px;color:#fff0c2}
+.hero p{margin:0;color:#e8d8b6;font-size:13px}
+.balance{
+background:linear-gradient(120deg,#202b3d,#171c29);
+border:1px solid #59647b;border-radius:17px;
+padding:16px;margin:15px 0;
 }
-.game .emoji{font-size:34px}
-.game h3{font-size:14px;margin:6px 0 3px;color:var(--gold)}
-.game p{font-size:11px;color:var(--muted);margin:0 0 10px}
-.game button{width:100%;padding:8px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
-input,select{
-  width:100%;background:#111116;border:1px solid #41414c;
-  border-radius:9px;padding:12px;color:white;margin:6px 0 12px
+.balance strong{font-size:27px;color:var(--gold2)}
+.muted{font-size:12px;color:var(--muted)}
+.btn{
+background:linear-gradient(135deg,#ffe49a,#e6ad36);
+color:#251a07;border:0;border-radius:11px;
+padding:11px 15px;font-weight:900;
 }
-label{font-size:12px;color:#d4d4dc}
-.hidden{display:none!important}
+.secondary{
+background:linear-gradient(135deg,#39445a,#202838);
+color:white;border:1px solid #59647b;
+}
+.danger{background:#692c36;color:white}
 .notice{
-  background:#28251b;border:1px solid #665323;border-radius:10px;
-  padding:11px;color:#e8d7a9;font-size:12px;line-height:1.6
+background:#302817;border:1px solid #77602f;
+padding:12px;border-radius:12px;
+font-size:12px;line-height:1.7;color:#f1dfb6;
 }
-.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}
+.section-title{color:var(--gold2);font-size:20px;margin:24px 2px 13px}
+.grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.game{
+background:linear-gradient(150deg,#263146,#151a27);
+border:1px solid #59647b;border-radius:18px;
+padding:14px;min-height:165px;
+display:flex;flex-direction:column;justify-content:space-between;
+box-shadow:0 8px 20px #0004;
+}
+.game:active{border-color:var(--gold)}
+.emoji{font-size:40px}
+.game h3{color:var(--gold2);font-size:14px;margin:7px 0}
+.game p{font-size:11px;color:var(--muted);margin:0 0 12px}
+.game button{width:100%}
+.panel{
+background:var(--panel);border:1px solid #414b60;
+border-radius:17px;padding:16px;margin:13px 0;
+}
+input{
+width:100%;background:#0d121d;border:1px solid #46536b;
+border-radius:10px;padding:13px;color:white;margin:8px 0 14px;
+}
+label{font-size:12px;color:#ddd}
+.hidden{display:none!important}
 footer{
-  position:fixed;bottom:0;left:0;right:0;background:#17171df5;
-  border-top:1px solid var(--line);display:flex;justify-content:center;
-  gap:8px;padding:10px;z-index:4
+position:fixed;bottom:0;left:0;right:0;
+background:#0c1019f2;border-top:1px solid #44404a;
+display:flex;justify-content:center;gap:8px;padding:10px;z-index:4;
 }
-footer button{background:transparent;color:#ddd;padding:7px 10px;font-size:12px}
-footer button.active{color:var(--gold)}
-#message{font-size:13px;margin:8px 0;color:#ffd77a;white-space:pre-wrap}
+footer button{background:transparent;color:#c3c8d4;padding:9px 12px;border:0}
+footer button.active{color:var(--gold);background:#f5c45116;border-radius:10px}
 .modal{
-  position:fixed;inset:0;background:#000d;display:flex;
-  align-items:center;justify-content:center;padding:12px;z-index:10
+position:fixed;inset:0;background:#03050be8;
+backdrop-filter:blur(8px);display:flex;
+align-items:center;justify-content:center;padding:12px;z-index:10;
 }
 .modalbox{
-  width:min(520px,100%);max-height:92vh;overflow:auto;
-  background:#202027;border:1px solid #75613a;border-radius:18px;padding:17px
+width:min(540px,100%);max-height:93vh;overflow:auto;
+background:linear-gradient(145deg,#303044,#171c29);
+border:1px solid #a07a37;border-radius:22px;padding:18px;
+box-shadow:0 25px 80px #000b;
 }
-.close{float:right;background:#333;color:white;border-radius:8px;padding:5px 10px}
+.close{float:right;background:#343b4c;color:white;border:0;border-radius:9px;padding:7px 12px}
 .play-area{clear:both;text-align:center;padding:15px 0;min-height:260px}
-.play-area h2{color:var(--gold)}
-.play-btn{background:var(--gold);color:#211a0b;padding:11px 20px;border-radius:10px;font-weight:bold;margin:5px}
-.game-result{color:#ffdc7d;font-weight:bold;margin:12px;line-height:1.9}
+.play-area h2{color:var(--gold2)}
+.play-btn{
+background:linear-gradient(135deg,#ffe49a,#e2a72e);
+color:#211707;padding:12px 22px;border:0;border-radius:12px;
+font-weight:1000;margin:7px;
+}
+.game-result{
+color:#ffdf91;font-weight:800;margin:14px 4px;
+line-height:1.9;background:#0d121d;border-radius:12px;padding:11px;
+}
 .card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:15px 0}
 .play-card{
-  background:#fff;color:#161616;border-radius:8px;min-height:90px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:20px;font-weight:bold;border:2px solid #ddd
+background:linear-gradient(145deg,#fff,#e7e8ed);color:#171923;
+border-radius:9px;min-height:90px;display:flex;flex-direction:column;
+align-items:center;justify-content:center;font-size:21px;font-weight:1000;
+border:2px solid #d8b45d;animation:reveal .35s both;
 }
-.play-card small{font-size:12px}
-.red-card{color:#e32342}
+.play-card small{font-size:10px;color:#565b68}
+.red-card{color:#df2948}
 .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .memory-cell{
-  min-height:65px;border-radius:9px;background:#343440;color:white;
-  font-size:27px;border:1px solid #666
+min-height:65px;border-radius:11px;
+background:linear-gradient(145deg,#39445a,#202a3c);
+color:white;font-size:27px;border:1px solid #65718a;
 }
 .dice{font-size:55px;margin:15px}
 .wheel{
-  width:210px;height:210px;margin:20px auto;border-radius:50%;
-  border:8px solid #d4a83d;
-  background:conic-gradient(#e64d5d 0 45deg,#f4c451 45deg 90deg,
-  #398eae 90deg 135deg,#64a66c 135deg 180deg,
-  #e64d5d 180deg 225deg,#f4c451 225deg 270deg,
-  #398eae 270deg 315deg,#64a66c 315deg 360deg);
-  display:flex;align-items:center;justify-content:center;
-  font-size:28px;transition:transform 2s ease-out
+width:210px;height:210px;margin:20px auto;border-radius:50%;
+border:9px solid #d4a83d;
+background:conic-gradient(#e64d5d 0 45deg,#f4c451 45deg 90deg,
+#398eae 90deg 135deg,#64a66c 135deg 180deg,
+#e64d5d 180deg 225deg,#f4c451 225deg 270deg,
+#398eae 270deg 315deg,#64a66c 315deg 360deg);
+display:flex;align-items:center;justify-content:center;font-size:32px;
+box-shadow:0 0 0 5px #fff2,0 12px 30px #0008;
+transition:transform 2.2s cubic-bezier(.12,.72,.12,1);
 }
-.puzzle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:260px;margin:15px auto}
-.puzzle-cell{height:65px;background:#393943;color:white;border-radius:8px;font-size:22px}
-.bubble-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.bubble{height:40px;border-radius:50%;font-size:20px;background:#34343e}
-.runner-track{background:#333;height:100px;border-radius:12px;position:relative;margin:20px 0;overflow:hidden}
-.runner-player{position:absolute;bottom:8px;left:25px;font-size:35px}
+.puzzle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:270px;margin:17px auto}
+.puzzle-cell{height:68px;background:#39455e;color:white;border:1px solid #71809a;border-radius:11px;font-size:23px}
+.bubble-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.bubble{height:43px;border-radius:50%;font-size:21px;background:#30394b;border:1px solid #58647a}
+.runner-track{background:#28364c;height:110px;border:1px solid #536079;border-radius:14px;position:relative;margin:20px 0;overflow:hidden}
+.runner-player{position:absolute;bottom:8px;left:25px;font-size:37px}
 .runner-obstacle{position:absolute;bottom:8px;right:35px;font-size:32px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero h1{font-size:30px}}
+@keyframes reveal{from{opacity:0;transform:rotateY(70deg)}to{opacity:1;transform:none}}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:370px){.play-card{min-height:75px;font-size:17px}.wheel{width:185px;height:185px}}
 </style>
 </head>
-
 <body>
 <header>
-  <div>
-    <div class="brand">পরানপুর</div>
-    <div class="sub">গেমিং ও বিনোদন</div>
-  </div>
-  <div id="headerUser" class="pill">অতিথি</div>
+ <div><div class="brand">পরানপুর</div><div class="sub">গেমিং ও বিনোদন</div></div>
+ <div id="headerUser" class="pill">অতিথি</div>
 </header>
-
 <main>
 <section id="authView" class="panel">
-  <h2 style="margin-top:0;color:var(--gold)">পরানপুরে স্বাগতম</h2>
-  <div class="tabs">
-    <button class="btn" id="loginTab">লগইন</button>
-    <button class="btn secondary" id="signupTab">নতুন অ্যাকাউন্ট</button>
-  </div>
-  <label>ইমেইল</label>
-  <input id="email" type="email" autocomplete="email" placeholder="আপনার ইমেইল">
-  <label>পাসওয়ার্ড</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর">
-  <button class="btn" id="authBtn" style="width:100%">লগইন</button>
-  <div id="authMsg"></div>
+ <h2 style="color:var(--gold)">পরানপুরে স্বাগতম</h2>
+ <button class="btn" id="loginTab">লগইন</button>
+ <button class="btn secondary" id="signupTab">নতুন অ্যাকাউন্ট</button>
+ <label>ইমেইল</label><input id="email" type="email">
+ <label>পাসওয়ার্ড</label><input id="password" type="password">
+ <button class="btn" id="authBtn" style="width:100%">লগইন</button>
+ <div id="authMsg"></div>
 </section>
-
 <div id="appView" class="hidden">
-  <section class="hero">
-    <h1>খেলুন, উপভোগ করুন!</h1>
-    <p>পরানপুরে স্বাগতম। আপনার পছন্দের বিনোদনমূলক গেম বেছে নিন।</p>
-  </section>
-
-  <section class="balance row">
-    <div>
-      <div class="muted">আপনার ভার্চুয়াল টাকা</div>
-      <strong id="balance">০</strong>
-      <div class="muted">শুধু অ্যাপের বিনোদনমূলক ফিচারে ব্যবহারযোগ্য</div>
-    </div>
-    <button class="btn" id="topupBtn">টপ-আপ রিকোয়েস্ট</button>
-  </section>
-
-  <div class="notice">
-    ভার্চুয়াল টাকা নগদ টাকা নয়। এটি ক্যাশ-আউট, বাজি বা নগদ পুরস্কারের জন্য ব্যবহার করা যাবে না।
-    পেমেন্ট করলে Transaction ID জমা দিন; প্রশাসক আসল লেনদেন যাচাই করে অনুমোদন করবেন।
-  </div>
-
-  <h2 class="section-title">🎮 পরানপুরের ১০টি গেম</h2>
-  <div class="grid" id="games"></div>
-
-  <section id="topupPanel" class="panel hidden">
-    <div class="row">
-      <h3 style="margin:0">টপ-আপ রিকোয়েস্ট</h3>
-      <button class="close" id="closeTopup">বন্ধ</button>
-    </div>
-    <p class="muted">পেমেন্ট পাঠানোর আগে প্রদর্শিত নম্বরটি যাচাই করুন।</p>
-    <label>পেমেন্ট মাধ্যম</label>
-    <select id="method">
-      <option value="bKash">bKash</option>
-      <option value="Nagad">Nagad</option>
-    </select>
-    <label>পরিমাণ (৳)</label>
-    <input id="amount" type="number" min="1" max="100000" placeholder="যেমন ২০">
-    <label>Transaction ID</label>
-    <input id="trx" type="text" maxlength="80" placeholder="পেমেন্টের TrxID">
-    <button class="btn" id="submitRequest" style="width:100%">রিকোয়েস্ট জমা দিন</button>
-    <div id="topupMsg"></div>
-    <div class="notice" style="margin-top:12px">
-      bKash: 01302582736<br>
-      Nagad: 01950512523<br>
-      টাকা পাঠানোর আগে নম্বর ও প্রাপকের তথ্য নিজে যাচাই করুন।
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="row">
-      <h3 style="margin:0">আমার রিকোয়েস্ট</h3>
-      <button class="btn secondary" id="refreshReq">রিফ্রেশ</button>
-    </div>
-    <div id="myRequests" class="muted">লগইন করলে রিকোয়েস্ট দেখা যাবে।</div>
-  </section>
-
-  <button class="btn danger" id="logout" style="width:100%">লগআউট</button>
+ <section class="hero">
+  <h1>খেলুন, উপভোগ করুন!</h1>
+  <p>পরানপুরের ১০টি বিনোদনমূলক গেম।</p>
+ </section>
+ <section class="balance">
+  <div class="muted">আপনার ভার্চুয়াল টাকা</div>
+  <strong id="balance">০</strong>
+  <div class="muted">শুধু বিনোদনের জন্য</div>
+ </section>
+ <div class="notice">ভার্চুয়াল টাকা নগদ টাকা নয়। ক্যাশ-আউট, বাজি বা নগদ পুরস্কার নেই।</div>
+ <h2 class="section-title">🎮 পরানপুরের ১০টি গেম</h2>
+ <div class="grid" id="games"></div>
+ <section id="topupPanel" class="panel hidden">
+  <button class="close" id="closeTopup">বন্ধ</button>
+  <h3>টপ-আপ রিকোয়েস্ট</h3>
+  <label>পরিমাণ</label><input id="amount" type="number" min="1">
+  <label>Transaction ID</label><input id="trx">
+  <button class="btn" id="submitRequest">রিকোয়েস্ট জমা দিন</button>
+  <div id="topupMsg"></div>
+ </section>
+ <section class="panel">
+  <h3>আমার রিকোয়েস্ট</h3>
+  <button class="btn secondary" id="refreshReq">রিফ্রেশ</button>
+  <div id="myRequests"></div>
+ </section>
+ <button class="btn danger" id="logout" style="width:100%">লগআউট</button>
 </div>
 </main>
-
 <footer>
-  <button class="active" id="homeNav">⌂ হোম</button>
-  <button id="gamesNav">🎮 গেম</button>
-  <button id="walletNav">৳ ওয়ালেট</button>
-  <button id="profileNav">👤 প্রোফাইল</button>
+ <button id="homeNav" class="active">⌂ হোম</button>
+ <button id="gamesNav">🎮 গেম</button>
+ <button id="walletNav">৳ ওয়ালেট</button>
+ <button id="profileNav">👤 প্রোফাইল</button>
 </footer>
-
 <div id="gameModal" class="modal hidden">
-  <div class="modalbox">
-    <button class="close" id="closeGame">বন্ধ</button>
-    <div id="gameContent" class="play-area"></div>
-  </div>
+ <div class="modalbox">
+  <button class="close" id="closeGame">বন্ধ</button>
+  <div id="gameContent" class="play-area"></div>
+ </div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore,doc,getDoc,setDoc,collection,addDoc,
-  query,where,orderBy,getDocs,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* =========================================
+   PORANPUR GAMES - PART 2
+   10 Games JavaScript
+   Entertainment only: no cash betting,
+   no withdrawal, no wallet credit.
+========================================= */
 
-/* Firebase configuration */
-const firebaseConfig = {
- apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
- authDomain:"md-morshed-video.firebaseapp.com",
- projectId:"md-morshed-video",
- storageBucket:"md-morshed-video.firebasestorage.app",
- messagingSenderId:"580588752961",
- appId:"1:580588752961:web:636ed6279a3c17c51536c0"
-};
+(() => {
+  const games = [
+    ["১০ কার্ড স্পিন", "🃏", "১০টি কার্ড একসঙ্গে তুলুন", "cards"],
+    ["লাকি ৭৭৭", "🎰", "স্লট মেশিন স্পিন করুন", "slot"],
+    ["ডাইস চ্যালেঞ্জ", "🎲", "তিনটি ডাইস ঘোরান", "dice"],
+    ["লাকি হুইল", "🎡", "চাকা ঘুরিয়ে ফল দেখুন", "wheel"],
+    ["ফল মিলাও", "🍎", "একই ফল খুঁজে বের করুন", "fruit"],
+    ["মেমোরি কার্ড", "🧠", "কার্ডের জোড়া মেলান", "memory"],
+    ["নাম্বার পাজল", "🔢", "সঠিক নম্বর সাজান", "puzzle"],
+    ["বাবল শুটার", "🫧", "একই রঙের বাবল ধরুন", "bubble"],
+    ["টিক ট্যাক টো", "⭕", "কম্পিউটারের সঙ্গে খেলুন", "tic"],
+    ["রানার চ্যালেঞ্জ", "🏃", "বাধা পার হয়ে দৌড়ান", "runner"]
+  ];
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+  let totalScore = 0;
+  let currentGame = "";
+  let gameTimer = null;
+  let memoryFirst = null;
+  let memoryLock = false;
+  let ticBoard = Array(9).fill("");
+  let ticTurn = "X";
+  let runnerPosition = 1;
+  let runnerObstacles = [];
+  let runnerInterval = null;
 
-let mode="login",currentUser=null,currentBalance=0;
-const $=id=>document.getElementById(id);
-const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
-function msg(id,t){$(id).textContent=t}
+  const $ = (s) => document.querySelector(s);
 
-/* দশটি গেম */
-const games=[
- ["🃏","১০ কার্ড স্পিন","১০টি কার্ড একসঙ্গে দেখো"],
- ["🎰","লাকি ৭৭৭","তিনটি রিল ঘুরিয়ে খেলো"],
- ["🎲","ডাইস চ্যালেঞ্জ","তিনটি পাশা ছুড়ে খেলো"],
- ["🎡","লাকি হুইল","চাকা ঘুরিয়ে ফলাফল দেখো"],
- ["🍉","ফল মিলাও","একই ফল খুঁজে মিলাও"],
- ["🧠","মেমোরি কার্ড","একই ছবি খুঁজে জোড়া বানাও"],
- ["🔢","নাম্বার পাজল","সংখ্যাগুলো সঠিক ক্রমে সাজাও"],
- ["🫧","বাবল শুটার","একই রঙের বল মিলাও"],
- ["❎","টিক ট্যাক টো","কম্পিউটারের সঙ্গে খেলো"],
- ["🏃","রানার চ্যালেঞ্জ","বাধা এড়িয়ে দৌড়াও"]
-];
+  function createApp() {
+    let root = document.getElementById("poranpurGameArea");
 
-$("games").innerHTML=games.map((g,i)=>`
- <article class="game">
-  <div>
-   <div class="emoji">${g[0]}</div>
-   <h3>${i+1}. ${g[1]}</h3>
-   <p>${g[2]}</p>
-  </div>
-  <button class="btn secondary" data-game="${i}">খেলুন</button>
- </article>
-`).join("");
-
-/* গেম খোলা */
-$("games").addEventListener("click",e=>{
- const b=e.target.closest("[data-game]");
- if(!b)return;
- openGame(Number(b.dataset.game));
-});
-
-$("closeGame").onclick=()=>{
- stopRunner();
- $("gameModal").classList.add("hidden");
-};
-
-function openGame(id){
- stopRunner();
- const content=$("gameContent");
- $("gameModal").classList.remove("hidden");
-
- if(id===0)tenCardGame(content);
- if(id===1)lucky777(content);
- if(id===2)diceGame(content);
- if(id===3)wheelGame(content);
- if(id===4)fruitGame(content);
- if(id===5)memoryGame(content);
- if(id===6)numberGame(content);
- if(id===7)bubbleGame(content);
- if(id===8)ticTacToe(content);
- if(id===9)runnerGame(content);
-}
-
-function heading(title,description){
- return `<h2>${title}</h2><p class="muted">${description}</p>`;
-}
-
-/* ১. ১০ কার্ড স্পিন */
-function tenCardGame(el){
- el.innerHTML=heading(
-  "🃏 ১০ কার্ড স্পিন",
-  "চাকা ঘুরবে, থামলে একসঙ্গে ১০টি কার্ড উঠবে।"
- )+
- `<div class="wheel" id="cardWheel">🃏</div>
- <button class="play-btn" id="cardSpin">SPIN</button>
- <div id="cardResult" class="card-grid"></div>
- <div id="cardMessage" class="game-result"></div>`;
-
- const btn=$("cardSpin");
- let rotation=0;
- let busy=false;
-
- btn.onclick=()=>{
-  if(busy)return;
-
-  busy=true;
-  btn.disabled=true;
-  btn.textContent="ঘুরছে...";
-
-  rotation+=1800+Math.floor(Math.random()*720);
-  $("cardWheel").style.transform=`rotate(${rotation}deg)`;
-  $("cardResult").innerHTML="";
-  $("cardMessage").textContent="চাকা ঘুরছে...";
-
-  setTimeout(()=>{
-   const suits=["♥","♠","♣","♦"];
-   const ranks=["A","K","Q","J","10","9","8","7","6","5","4","3","2"];
-
-   let big=0;
-   let medium=0;
-   let small=0;
-   let total=0;
-
-   const cards=Array.from({length:10},()=>({
-    rank:ranks[Math.floor(Math.random()*ranks.length)],
-    suit:suits[Math.floor(Math.random()*suits.length)]
-   }));
-
-   $("cardResult").innerHTML=cards.map((c,i)=>{
-    let amount,label;
-
-    if(["A","K","Q"].includes(c.rank)){
-     amount=3;
-     label="বড়";
-     big++;
-    }else if(["J","10","9","8","7","6"].includes(c.rank)){
-     amount=1;
-     label="মাঝারি";
-     medium++;
-    }else{
-     amount=.5;
-     label="ছোট";
-     small++;
+    if (!root) {
+      root = document.createElement("section");
+      root.id = "poranpurGameArea";
+      const main = document.querySelector("main") || document.body;
+      main.appendChild(root);
     }
 
-    total+=amount;
+    root.innerHTML = `
+      <style>
+        #poranpurGameArea {
+          color:#fff;
+          font-family:system-ui,sans-serif;
+          padding:12px;
+        }
+        .pp-heading {
+          display:flex;justify-content:space-between;
+          align-items:center;gap:10px;flex-wrap:wrap;
+          margin:12px 0;
+        }
+        .pp-heading h2 {color:#f5c65b;margin:0}
+        .pp-score {
+          background:#302515;color:#ffd76c;
+          padding:9px 14px;border-radius:20px;
+          font-weight:bold;
+        }
+        .pp-games {
+          display:grid;
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:12px;
+        }
+        .pp-card {
+          background:linear-gradient(145deg,#24211b,#151515);
+          border:1px solid #80652e;border-radius:16px;
+          padding:17px 10px;text-align:center;
+          cursor:pointer;color:white;
+          min-height:125px;
+          transition:transform .2s,border-color .2s;
+        }
+        .pp-card:active {transform:scale(.96)}
+        .pp-card .emoji {font-size:34px}
+        .pp-card h3 {font-size:15px;margin:8px 0 4px}
+        .pp-card p {font-size:11px;color:#c5b58e;margin:0}
+        .pp-modal {
+          position:fixed;inset:0;background:#000e;
+          z-index:99999;display:none;align-items:center;
+          justify-content:center;padding:12px;
+        }
+        .pp-modal.open {display:flex}
+        .pp-panel {
+          background:#171717;border:1px solid #b18a37;
+          border-radius:20px;padding:18px;
+          width:100%;max-width:480px;max-height:90vh;
+          overflow:auto;text-align:center;
+        }
+        .pp-panel h2 {color:#ffd56b;margin:5px 0 15px}
+        .pp-close {
+          float:right;background:#493a24;color:white;
+          border:0;border-radius:10px;padding:8px 13px;
+        }
+        .pp-btn {
+          background:linear-gradient(135deg,#f6d477,#b27a22);
+          border:0;border-radius:12px;padding:12px 20px;
+          color:#201606;font-weight:bold;margin:8px 4px;
+          cursor:pointer;font-size:15px;
+        }
+        .pp-result {color:#ffdc78;min-height:28px;margin:12px 0}
+        .pp-cards {
+          display:grid;grid-template-columns:repeat(5,1fr);
+          gap:7px;margin:15px 0;
+        }
+        .pp-playing-card {
+          background:#f7f1df;color:#222;border-radius:9px;
+          min-height:65px;display:grid;place-items:center;
+          font-size:19px;font-weight:bold;
+          border:2px solid #d4b76a;
+        }
+        .pp-playing-card.hidden {background:#493719;color:#f9d36c}
+        .pp-big {font-size:48px;margin:15px}
+        .pp-grid {
+          display:grid;grid-template-columns:repeat(3,1fr);
+          gap:7px;max-width:300px;margin:15px auto;
+        }
+        .pp-cell {
+          aspect-ratio:1;background:#302a20;
+          color:#ffdb75;border:1px solid #927039;
+          border-radius:10px;font-size:30px;font-weight:bold;
+        }
+        .pp-memory {
+          background:#493719;color:#ffdc78;
+          border:1px solid #b18a37;border-radius:9px;
+          aspect-ratio:1;font-size:25px;
+        }
+        .pp-track {
+          display:flex;justify-content:space-around;
+          background:#302a20;border-radius:12px;
+          padding:18px;margin:15px 0;font-size:27px;
+        }
+        .pp-track button {
+          background:#493719;border:1px solid #b18a37;
+          color:white;border-radius:9px;font-size:25px;
+          padding:10px;
+        }
+        @media(max-width:350px) {
+          .pp-games {gap:8px}
+          .pp-card {padding:12px 5px}
+        }
+      </style>
 
-    const red=["♥","♦"].includes(c.suit);
+      <div class="pp-heading">
+        <h2>👑 পরানপুর গেমস</h2>
+        <div class="pp-score">গেম স্কোর: <span id="ppTotalScore">0</span></div>
+      </div>
 
-    return `<div class="play-card ${red?"red-card":""}">
-     <small>${bn(i+1)} নম্বর</small>
-     <span>${c.rank}</span>
-     <span>${c.suit}</span>
-     <small>${label}</small>
-    </div>`;
-   }).join("");
+      <div class="pp-games" id="ppGames"></div>
 
-   $("cardMessage").innerHTML=
-    `বড় কার্ড: ${bn(big)} × ৩ = ${bn(big*3)} টাকা<br>
-     মাঝারি কার্ড: ${bn(medium)} × ১ = ${bn(medium)} টাকা<br>
-     ছোট কার্ড: ${bn(small)} × ০.৫০ = ${bn(small*.5)} টাকা<br>
-     <strong>মোট: ${bn(total.toFixed(2))} ভার্চুয়াল টাকা</strong><br>
-     <small>এটি শুধু গেমের ফলাফল, ওয়ালেটে যোগ হবে না।</small>`;
+      <div class="pp-modal" id="ppModal">
+        <div class="pp-panel">
+          <button class="pp-close" id="ppClose">বন্ধ ✕</button>
+          <h2 id="ppTitle">গেম</h2>
+          <div id="ppContent"></div>
+          <div class="pp-result" id="ppResult"></div>
+        </div>
+      </div>
+    `;
 
-   busy=false;
-   btn.disabled=false;
-   btn.textContent="আবার SPIN";
-  },2250);
- };
-}
+    const grid = $("#ppGames");
+    games.forEach(g => {
+      const card = document.createElement("div");
+      card.className = "pp-card";
+      card.innerHTML = `
+        <div class="emoji">${g[1]}</div>
+        <h3>${g[0]}</h3>
+        <p>${g[2]}</p>
+      `;
+      card.addEventListener("click", () => openGame(g[3], g[0]));
+      grid.appendChild(card);
+    });
 
-/* ২. লাকি ৭৭৭ */
-function lucky777(el){
- el.innerHTML=heading("🎰 লাকি ৭৭৭","স্পিন চাপলে তিনটি সংখ্যা বদলাবে।")+
- `<div style="font-size:48px;background:#111;padding:20px;border-radius:12px" id="slots">７７７</div>
- <button class="play-btn" id="slotSpin">স্পিন</button>
- <div class="game-result" id="slotResult"></div>`;
-
- $("slotSpin").onclick=()=>{
-  const nums=["７","🍒","７","🍋","７","🔔","🍇"];
-  const result=Array.from({length:3},()=>nums[Math.floor(Math.random()*nums.length)]);
-  $("slots").textContent=result.join(" ");
-  $("slotResult").textContent=result.every(x=>x==="７")?"দারুণ! তিনটি ৭ মিলেছে!":"আবার চেষ্টা করো!";
- };
-}
-
-/* ৩. ডাইস চ্যালেঞ্জ */
-function diceGame(el){
- el.innerHTML=heading("🎲 ডাইস চ্যালেঞ্জ","তিনটি পাশা একসঙ্গে ছুড়ে দেখো।")+
- `<div class="dice" id="diceResult">🎲 🎲 🎲</div>
- <button class="play-btn" id="rollDice">পাশা ছুড়ুন</button>
- <div class="game-result" id="diceMessage"></div>`;
-
- $("rollDice").onclick=()=>{
-  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
-  const values=Array.from({length:3},()=>Math.floor(Math.random()*6)+1);
-  $("diceResult").textContent=values.map(v=>faces[v-1]).join(" ");
-  $("diceMessage").textContent="মোট সংখ্যা: "+bn(values.reduce((a,b)=>a+b,0));
- };
-}
-
-/* ৪. লাকি হুইল */
-function wheelGame(el){
- el.innerHTML=heading("🎡 লাকি হুইল","চাকা ঘোরাও এবং ফলাফল দেখো।")+
- `<div class="wheel" id="luckyWheel">🎡</div>
- <button class="play-btn" id="spinWheel">চাকা ঘোরাও</button>
- <div class="game-result" id="wheelMessage"></div>`;
-
- let rotation=0;
- $("spinWheel").onclick=()=>{
-  rotation+=720+Math.floor(Math.random()*360);
-  $("luckyWheel").style.transform=`rotate(${rotation}deg)`;
-  const results=["লাল","হলুদ","নীল","সবুজ"];
-  $("wheelMessage").textContent="ফলাফল: "+results[Math.floor(Math.random()*4)];
- };
-}
-
-/* ৫. ফল মিলাও */
-function fruitGame(el){
- const fruits=["🍎","🍌","🍇","🍉","🍊","🥭"];
- let chosen=[];
- let score=0;
- const shuffled=[...fruits,...fruits].sort(()=>Math.random()-.5);
- el.innerHTML=heading("🍉 ফল মিলাও","একই ফলের দুটি কার্ড বেছে নাও।")+
- `<div class="memory-grid" id="fruitGrid"></div>
- <div class="game-result" id="fruitScore">মিল: ০</div>`;
-
- $("fruitGrid").innerHTML=shuffled.map((f,i)=>
- `<button class="memory-cell" data-fruit="${i}">❔</button>`).join("");
-
- $("fruitGrid").onclick=e=>{
-  const b=e.target.closest("[data-fruit]");
-  if(!b||b.disabled||chosen.length>=2)return;
-  const i=Number(b.dataset.fruit);
-  b.textContent=shuffled[i];
-  b.disabled=true;
-  chosen.push({i,b});
-  if(chosen.length===2){
-   if(shuffled[chosen[0].i]===shuffled[chosen[1].i]){
-    score++;
-    $("fruitScore").textContent="মিল: "+bn(score);
-    chosen=[];
-   }else{
-    const old=chosen;
-    setTimeout(()=>{
-     old.forEach(x=>{x.b.textContent="❔";x.b.disabled=false});
-    },700);
-    chosen=[];
-   }
+    $("#ppClose").onclick = closeGame;
+    $("#ppModal").addEventListener("click", e => {
+      if (e.target.id === "ppModal") closeGame();
+    });
   }
- };
-}
 
-/* ৬. মেমোরি কার্ড */
-function memoryGame(el){
- const icons=["🐱","🐶","🐸","🦊","🐼","🐵","🦁","🐰"];
- const deck=[...icons,...icons].sort(()=>Math.random()-.5);
- let opened=[],matched=0,locked=false;
- el.innerHTML=heading("🧠 মেমোরি কার্ড","একই ছবির জোড়া খুঁজে বের করো।")+
- `<div class="memory-grid" id="memoryGrid"></div>
- <div class="game-result" id="memoryScore">মিল: ০ / ৮</div>`;
-
- $("memoryGrid").innerHTML=deck.map((v,i)=>
- `<button class="memory-cell" data-memory="${i}">❔</button>`).join("");
-
- $("memoryGrid").onclick=e=>{
-  const b=e.target.closest("[data-memory]");
-  if(!b||locked||b.disabled||opened.some(x=>x.b===b))return;
-  const i=Number(b.dataset.memory);
-  b.textContent=deck[i];
-  opened.push({b,i});
-  if(opened.length===2){
-   if(deck[opened[0].i]===deck[opened[1].i]){
-    opened.forEach(x=>x.b.disabled=true);
-    matched++;
-    $("memoryScore").textContent=`মিল: ${bn(matched)} / ৮`;
-    opened=[];
-    if(matched===8)$("memoryScore").textContent="অভিনন্দন! সব জোড়া মিলেছে!";
-   }else{
-    locked=true;
-    const old=opened;
-    setTimeout(()=>{
-     old.forEach(x=>x.b.textContent="❔");
-     opened=[];locked=false;
-    },750);
-   }
+  function score(n) {
+    totalScore += n;
+    $("#ppTotalScore").textContent = totalScore;
   }
- };
-}
 
-/* ৭. নাম্বার পাজল */
-function numberGame(el){
- let nums=[1,2,3,4,5,6,7,8,0];
- do{nums.sort(()=>Math.random()-.5)}while(!isSolvable(nums)||isSolved(nums));
- el.innerHTML=heading("🔢 নাম্বার পাজল","ফাঁকা ঘরের পাশে থাকা সংখ্যা সরিয়ে ১ থেকে ৮ সাজাও।")+
- `<div class="puzzle-grid" id="puzzleGrid"></div>
- <div class="game-result" id="puzzleMessage"></div>
- <button class="play-btn" id="shufflePuzzle">নতুন খেলা</button>`;
-
- function isSolvable(a){
-  let inv=0;
-  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)
-   if(a[i]&&a[j]&&a[i]>a[j])inv++;
-  return inv%2===0;
- }
- function isSolved(a){return a.join(",")==="1,2,3,4,5,6,7,8,0"}
- function draw(){
-  $("puzzleGrid").innerHTML=nums.map((n,i)=>
-   `<button class="puzzle-cell" data-puzzle="${i}">${n||""}</button>`).join("");
- }
- function shuffle(){
-  do{nums.sort(()=>Math.random()-.5)}while(!isSolvable(nums)||isSolved(nums));
-  draw();$("puzzleMessage").textContent="";
- }
- draw();
- $("puzzleGrid").onclick=e=>{
-  const b=e.target.closest("[data-puzzle]");
-  if(!b)return;
-  const i=Number(b.dataset.puzzle),z=nums.indexOf(0);
-  if([z-3,z+3].includes(i)||(Math.floor(i/3)===Math.floor(z/3)&&Math.abs(i-z)===1)){
-   [nums[i],nums[z]]=[nums[z],nums[i]];
-   draw();
-   if(isSolved(nums))$("puzzleMessage").textContent="অভিনন্দন! পাজল সমাধান হয়েছে!";
+  function result(message) {
+    $("#ppResult").textContent = message;
   }
- };
- $("shufflePuzzle").onclick=shuffle;
-}
 
-/* ৮. বাবল শুটার */
-function bubbleGame(el){
- const colors=["🔴","🟡","🔵","🟢"];
- let board=Array.from({length:24},()=>colors[Math.floor(Math.random()*4)]);
- let score=0;
- el.innerHTML=heading("🫧 বাবল শুটার","একই রঙের বলগুলোতে চাপ দাও।")+
- `<div class="bubble-grid" id="bubbleGrid"></div>
- <div class="game-result" id="bubbleScore">স্কোর: ০</div>
- <button class="play-btn" id="newBubbles">নতুন বল</button>`;
-
- function draw(){
-  $("bubbleGrid").innerHTML=board.map((v,i)=>
-   `<button class="bubble" data-bubble="${i}">${v}</button>`).join("");
- }
- draw();
- $("bubbleGrid").onclick=e=>{
-  const b=e.target.closest("[data-bubble]");
-  if(!b)return;
-  const i=Number(b.dataset.bubble),color=board[i];
-  const group=[i],seen=new Set([i]),queue=[i];
-  while(queue.length){
-   const n=queue.shift();
-   [n-6,n+6,n-1,n+1].forEach(k=>{
-    if(k<0||k>=24||seen.has(k))return;
-    if(Math.abs(k-n)===1&&Math.floor(k/6)!==Math.floor(n/6))return;
-    if(board[k]===color){seen.add(k);group.push(k);queue.push(k)}
-   });
+  function content(html) {
+    $("#ppContent").innerHTML = html;
   }
-  if(group.length<2)return;
-  group.forEach(k=>board[k]="");
-  score+=group.length;
-  $("bubbleScore").textContent="স্কোর: "+bn(score);
-  draw();
- };
- $("newBubbles").onclick=()=>{
-  board=Array.from({length:24},()=>colors[Math.floor(Math.random()*4)]);
-  draw();
- };
-}
 
-/* ৯. টিক ট্যাক টো */
-function ticTacToe(el){
- let cells=Array(9).fill("");
- let ended=false;
- el.innerHTML=heading("❎ টিক ট্যাক টো","তুমি X, কম্পিউটার O।")+
- `<div class="puzzle-grid" id="ticGrid"></div>
- <div class="game-result" id="ticMessage">তোমার চাল</div>
- <button class="play-btn" id="ticReset">আবার খেলো</button>`;
+  function openGame(type, title) {
+    clearInterval(gameTimer);
+    clearInterval(runnerInterval);
+    currentGame = type;
+    $("#ppTitle").textContent = title;
+    $("#ppResult").textContent = "";
+    $("#ppModal").classList.add("open");
 
- function winner(){
-  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  for(const line of lines){
-   const [a,b,c]=line;
-   if(cells[a]&&cells[a]===cells[b]&&cells[a]===cells[c])return cells[a];
+    const screens = {
+      cards: showCards,
+      slot: showSlot,
+      dice: showDice,
+      wheel: showWheel,
+      fruit: showFruit,
+      memory: showMemory,
+      puzzle: showPuzzle,
+      bubble: showBubble,
+      tic: showTic,
+      runner: showRunner
+    };
+
+    screens[type]();
   }
-  return cells.every(Boolean)?"draw":null;
- }
- function draw(){
-  $("ticGrid").innerHTML=cells.map((v,i)=>
-   `<button class="puzzle-cell" data-tic="${i}">${v}</button>`).join("");
- }
- function reset(){
-  cells=Array(9).fill("");ended=false;draw();
-  $("ticMessage").textContent="তোমার চাল";
- }
- draw();
- $("ticGrid").onclick=e=>{
-  const b=e.target.closest("[data-tic]");
-  if(!b||ended)return;
-  const i=Number(b.dataset.tic);
-  if(cells[i])return;
-  cells[i]="X";
-  let result=winner();
-  if(result){finish(result);return}
-  const empty=cells.map((v,i)=>v?null:i).filter(v=>v!==null);
-  if(empty.length){
-   const move=empty[Math.floor(Math.random()*empty.length)];
-   cells[move]="O";
+
+  function closeGame() {
+    clearInterval(gameTimer);
+    clearInterval(runnerInterval);
+    $("#ppModal").classList.remove("open");
   }
-  draw();
-  result=winner();
-  if(result)finish(result);
- };
- function finish(r){
-  ended=true;draw();
-  $("ticMessage").textContent=r==="draw"?"খেলা ড্র হয়েছে!":r==="X"?"তুমি জিতেছ!":"কম্পিউটার জিতেছে!";
- }
- $("ticReset").onclick=reset;
-}
 
-/* ১০. রানার চ্যালেঞ্জ */
-let runnerTimer=null;
-function stopRunner(){
- if(runnerTimer){clearInterval(runnerTimer);runnerTimer=null}
-}
-function runnerGame(el){
- let score=0,active=false,position=0,obstacle=260;
- el.innerHTML=heading("🏃 রানার চ্যালেঞ্জ","লাফ দিয়ে বাধা এড়িয়ে যাও।")+
- `<div class="runner-track">
-  <div class="runner-player" id="runnerPlayer">🏃</div>
-  <div class="runner-obstacle" id="runnerObstacle">🪨</div>
- </div>
- <div class="game-result" id="runnerScore">স্কোর: ০</div>
- <button class="play-btn" id="runnerStart">শুরু</button>
- <button class="play-btn" id="runnerJump">লাফ দাও</button>
- <div class="muted">লাফ দিতে বাটনে চাপ দাও।</div>`;
+  // 1. TEN CARD SPIN
+  function showCards() {
+    content(`
+      <p>স্পিন করুন, তারপর একসঙ্গে ১০টি কার্ড উঠবে।</p>
+      <div class="pp-cards" id="ppCardGrid">
+        ${Array.from({length:10}, () =>
+          '<div class="pp-playing-card hidden">?</div>'
+        ).join("")}
+      </div>
+      <button class="pp-btn" id="ppCardSpin">🎡 স্পিন করুন</button>
+    `);
 
- let jumping=false;
- $("runnerStart").onclick=()=>{
-  stopRunner();score=0;obstacle=260;position=0;active=true;
-  $("runnerScore").textContent="স্কোর: ০";
-  $("runnerPlayer").style.bottom="8px";
-  runnerTimer=setInterval(()=>{
-   if(!active)return;
-   obstacle-=9;
-   if(obstacle<0){obstacle=260;score++}
-   $("runnerObstacle").style.right=(260-obstacle)+"px";
-   $("runnerScore").textContent="স্কোর: "+bn(score);
-   if(obstacle<55&&obstacle>15&&!jumping){
-    active=false;stopRunner();
-    $("runnerScore").textContent="খেলা শেষ! স্কোর: "+bn(score);
-   }
-  },100);
- };
- $("runnerJump").onclick=()=>{
-  if(!active||jumping)return;
-  jumping=true;
-  $("runnerPlayer").style.bottom="55px";
-  setTimeout(()=>{
-   $("runnerPlayer").style.bottom="8px";
-   jumping=false;
-  },550);
- };
-}
+    $("#ppCardSpin").onclick = () => {
+      const cards = ["A","K","Q","J","10","9","8","7","6","5","4","3","2"];
+      const values = {A:3,K:3,Q:3,J:1,"10":1,"9":1,"8":1,"7":1,"6":1,
+                      "5":0.5,"4":0.5,"3":0.5,"2":0.5};
+      const picked = Array.from({length:10}, () =>
+        cards[Math.floor(Math.random()*cards.length)]
+      );
 
-/* Firebase Auth */
-$("loginTab").onclick=()=>{
- mode="login";$("authBtn").textContent="লগইন";
- $("loginTab").className="btn";$("signupTab").className="btn secondary";
-};
-$("signupTab").onclick=()=>{
- mode="signup";$("authBtn").textContent="অ্যাকাউন্ট তৈরি করুন";
- $("signupTab").className="btn";$("loginTab").className="btn secondary";
-};
+      const sum = picked.reduce((a,c) => a + values[c], 0);
 
-$("authBtn").onclick=async()=>{
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||password.length<6){
-  msg("authMsg","সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");return;
- }
- try{
-  $("authBtn").disabled=true;
-  if(mode==="signup"){
-   const c=await createUserWithEmailAndPassword(auth,email,password);
-   await setDoc(doc(db,"users",c.user.uid),{
-    uid:c.user.uid,email:c.user.email,balance:0
-   });
-  }else{
-   await signInWithEmailAndPassword(auth,email,password);
+      $("#ppCardGrid").innerHTML = picked.map(c =>
+        `<div class="pp-playing-card">${c}</div>`
+      ).join("");
+
+      result("১০টি কার্ডের মোট ফল: " + sum.toFixed(2));
+      score(Math.round(sum * 10));
+      $("#ppCardSpin").disabled = true;
+      $("#ppCardSpin").textContent = "আবার খেলতে গেম বন্ধ করে খুলুন";
+    };
   }
-  msg("authMsg","সফল হয়েছে");
- }catch(e){
-  msg("authMsg","সমস্যা হয়েছে: "+(e.code||e.message));
- }finally{$("authBtn").disabled=false}
-};
 
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
- if(user){
-  $("authView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("headerUser").textContent=user.email;
-  await loadUser();
-  await loadRequests();
- }else{
-  $("authView").classList.remove("hidden");
-  $("appView").classList.add("hidden");
-  $("headerUser").textContent="অতিথি";
- }
-});
-
-async function loadUser(){
- try{
-  const s=await getDoc(doc(db,"users",currentUser.uid));
-  if(!s.exists()){
-   await setDoc(doc(db,"users",currentUser.uid),{
-    uid:currentUser.uid,email:currentUser.email,balance:0
-   });
-   currentBalance=0;
-  }else{
-   const v=s.data().balance;
-   currentBalance=Number.isInteger(v)&&v>=0?v:0;
+  // 2. LUCKY 777
+  function showSlot() {
+    content(`
+      <div class="pp-big" id="ppSlot">🍒 🍋 🍇</div>
+      <button class="pp-btn" id="ppSlotBtn">স্পিন</button>
+    `);
+    $("#ppSlotBtn").onclick = () => {
+      const icons = ["🍒","🍋","🍇","7️⃣","💎","⭐"];
+      const chosen = Array.from({length:3}, () =>
+        icons[Math.floor(Math.random()*icons.length)]
+      );
+      $("#ppSlot").textContent = chosen.join(" ");
+      const same = chosen.every(x => x === chosen[0]);
+      if (same) {
+        result("দারুণ! তিনটি একই হয়েছে!");
+        score(30);
+      } else {
+        result("আবার চেষ্টা করুন!");
+      }
+    };
   }
-  $("balance").textContent=bn(currentBalance);
- }catch(e){
-  msg("topupMsg","ব্যালেন্স লোড হয়নি: "+e.code);
- }
-}
 
-$("topupBtn").onclick=()=>$("topupPanel").classList.remove("hidden");
-$("closeTopup").onclick=()=>$("topupPanel").classList.add("hidden");
+  // 3. DICE
+  function showDice() {
+    content(`
+      <div class="pp-big" id="ppDice">🎲 🎲 🎲</div>
+      <button class="pp-btn" id="ppDiceBtn">ডাইস ঘোরান</button>
+    `);
+    $("#ppDiceBtn").onclick = () => {
+      const nums = Array.from({length:3}, () =>
+        Math.floor(Math.random()*6)+1
+      );
+      $("#ppDice").textContent = nums.map(n => ["","⚀","⚁","⚂","⚃","⚄","⚅"][n]).join(" ");
+      const sum = nums.reduce((a,b)=>a+b,0);
+      result("মোট সংখ্যা: " + sum);
+      score(sum);
+    };
+  }
 
-$("submitRequest").onclick=async()=>{
- const amount=Number($("amount").value);
- const method=$("method").value;
- const trxId=$("trx").value.trim();
- if(!Number.isInteger(amount)||amount<1||amount>100000||trxId.length<4){
-  msg("topupMsg","সঠিক পরিমাণ ও Transaction ID দিন।");return;
- }
- try{
-  $("submitRequest").disabled=true;
-  await addDoc(collection(db,"paymentRequests"),{
-   uid:currentUser.uid,email:currentUser.email,amount,method,
-   trxId,status:"pending",createdAt:serverTimestamp()
-  });
-  msg("topupMsg","রিকোয়েস্ট জমা হয়েছে। প্রশাসক পেমেন্ট যাচাই করবেন।");
-  $("amount").value="";$("trx").value="";
-  await loadRequests();
- }catch(e){
-  msg("topupMsg","জমা হয়নি: "+e.code);
- }finally{$("submitRequest").disabled=false}
-};
+  // 4. LUCKY WHEEL
+  function showWheel() {
+    content(`
+      <div class="pp-big" id="ppWheel">🎡</div>
+      <button class="pp-btn" id="ppWheelBtn">চাকা ঘোরান</button>
+    `);
+    $("#ppWheelBtn").onclick = () => {
+      const values = [1,2,3,4,5,6,7,8];
+      const value = values[Math.floor(Math.random()*values.length)];
+      const wheel = $("#ppWheel");
+      wheel.style.transition = "transform 2s";
+      wheel.style.transform = "rotate(1080deg)";
+      setTimeout(() => {
+        wheel.style.transform = "none";
+        result("চাকার ফল: " + value);
+        score(value);
+      }, 2000);
+    };
+  }
 
-async function loadRequests(){
- if(!currentUser)return;
- try{
-  const q=query(
-   collection(db,"paymentRequests"),
-   where("uid","==",currentUser.uid),
-   orderBy("createdAt","desc")
-  );
-  const snap=await getDocs(q);
-  $("myRequests").innerHTML=snap.empty?"এখনো কোনো রিকোয়েস্ট নেই।":
-   snap.docs.map(d=>{
-    const x=d.data();
-    return `<div style="border-top:1px solid #383842;padding:9px 0">
-     ৳${x.amount} · ${escapeHtml(x.method)} ·
-     ${x.status==="pending"?"অপেক্ষমাণ":x.status==="approved"?"অনুমোদিত":"বাতিল"}
-     <br><span class="muted">TrxID: ${escapeHtml(x.trxId||"")}</span>
-    </div>`;
-   }).join("");
- }catch(e){
-  $("myRequests").textContent="রিকোয়েস্ট লোড হয়নি: "+e.code;
- }
-}
+  // 5. FRUIT MATCH
+  function showFruit() {
+    const fruits = ["🍎","🍌","🍇","🍊","🍉","🍓"];
+    const target = fruits[Math.floor(Math.random()*fruits.length)];
+    content(`
+      <p>এই ফলটি খুঁজুন: <span class="pp-big">${target}</span></p>
+      <div class="pp-grid" id="ppFruitGrid">
+        ${Array.from({length:9},(_,i)=> {
+          const f = i === 4 ? target : fruits[Math.floor(Math.random()*fruits.length)];
+          return `<button class="pp-cell" data-fruit="${f}">${f}</button>`;
+        }).join("")}
+      </div>
+    `);
+    $("#ppFruitGrid").querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.fruit === target) {
+          result("সঠিক ফল পেয়েছেন!");
+          score(5);
+        } else {
+          result("এটি সঠিক ফল নয়। আবার চেষ্টা করুন।");
+        }
+      };
+    });
+  }
 
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
+  // 6. MEMORY MATCH
+  function showMemory() {
+    const icons = ["🍎","🍌","🍇","🍊","⭐","💎"];
+    const deck = [...icons,...icons].sort(()=>Math.random()-0.5);
+    memoryFirst = null;
+    memoryLock = false;
+    let matched = [];
 
-$("refreshReq").onclick=loadRequests;
-$("logout").onclick=()=>signOut(auth);
-$("homeNav").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
-$("gamesNav").onclick=()=>$("games").scrollIntoView({behavior:"smooth"});
-$("walletNav").onclick=()=>{
- $("topupPanel").classList.remove("hidden");
- $("topupPanel").scrollIntoView({behavior:"smooth"});
-};
-$("profileNav").onclick=()=>$("logout").scrollIntoView({behavior:"smooth"});
-</script>
+    content(`
+      <p>একই ছবির দুটি কার্ড মিলিয়ে দিন।</p>
+      <div class="pp-grid" id="ppMemoryGrid">
+        ${deck.map((v,i)=>`
+          <button class="pp-memory" data-i="${i}" data-v="${v}">?</button>
+        `).join("")}
+      </div>
+    `);
+
+    $("#ppMemoryGrid").querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.i);
+        if (memoryLock || matched.includes(i) || btn.textContent !== "?") return;
+
+        btn.textContent = btn.dataset.v;
+
+        if (memoryFirst === null) {
+          memoryFirst = i;
+          return;
+        }
+
+        const first = memoryFirst;
+        memoryFirst = null;
+
+        if (deck[first] === deck[i]) {
+          matched.push(first,i);
+          score(5);
+          result("জোড়া মিলেছে!");
+          if (matched.length === deck.length) result("অভিনন্দন! সব জোড়া মিলেছে!");
+        } else {
+          memoryLock = true;
+          setTimeout(() => {
+            const buttons = $("#ppMemoryGrid").querySelectorAll("button");
+            buttons[first].textContent = "?";
+            buttons[i].textContent = "?";
+            memoryLock = false;
+          }, 700);
+        }
+      };
+    });
+  }
+
+  // 7. NUMBER PUZZLE
+  function showPuzzle() {
+    let nums = [1,2,3,4,5,6,7,8,0];
+    nums.sort(()=>Math.random()-0.5);
+
+    content(`
+      <p>১ থেকে ৮ পর্যন্ত সংখ্যা সাজান। ফাঁকা ঘরে পাশের সংখ্যা সরান।</p>
+      <div class="pp-grid" id="ppPuzzleGrid"></div>
+    `);
+
+    const draw = () => {
+      $("#ppPuzzleGrid").innerHTML = nums.map((n,i) =>
+        `<button class="pp-cell" data-i="${i}">${n || ""}</button>`
+      ).join("");
+
+      $("#ppPuzzleGrid").querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          const empty = nums.indexOf(0);
+          const adjacent = [empty-3,empty+3,
+            ...(empty%3!==0?[empty-1]:[]),
+            ...(empty%3!==2?[empty+1]:[])];
+
+          if (!adjacent.includes(i)) return;
+          [nums[i],nums[empty]] = [nums[empty],nums[i]];
+          draw();
+
+          if (nums.join(",") === "1,2,3,4,5,6,7,8,0") {
+            result("পাজল সম্পূর্ণ!");
+            score(20);
+          }
+        };
+      });
+    };
+    draw();
+  }
+
+  // 8. BUBBLE SHOOTER
+  function showBubble() {
+    const colors = ["🔴","🔵","🟢","🟡"];
+    let target = colors[Math.floor(Math.random()*colors.length)];
+    content(`
+      <p>নিচের একই রঙের বাবলগুলো চাপুন: <span class="pp-big">${target}</span></p>
+      <div class="pp-grid" id="ppBubbleGrid">
+        ${Array.from({length:9},()=> {
+          const c = colors[Math.floor(Math.random()*colors.length)];
+          return `<button class="pp-cell" data-c="${c}">${c}</button>`;
+        }).join("")}
+      </div>
+    `);
+    $("#ppBubbleGrid").querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.c === target) {
+          btn.disabled = true;
+          btn.textContent = "✨";
+          score(2);
+          result("সঠিক বাবল!");
+        } else {
+          result("অন্য রঙের বাবল!");
+        }
+      };
+    });
+  }
+
+  // 9. TIC TAC TOE
+  function showTic() {
+    ticBoard = Array(9).fill("");
+    ticTurn = "X";
+    content(`
+      <p>আপনি X, কম্পিউটার O</p>
+      <div class="pp-grid" id="ppTicGrid">
+        ${Array.from({length:9},(_,i)=>`<button class="pp-cell" data-i="${i}"></button>`).join("")}
+      </div>
+      <button class="pp-btn" id="ppTicReset">আবার খেলুন</button>
+    `);
+    $("#ppTicReset").onclick = showTic;
+    drawTic();
+  }
+
+  function drawTic() {
+    const grid = $("#ppTicGrid");
+    if (!grid) return;
+    grid.querySelectorAll("button").forEach(btn => {
+      const i = Number(btn.dataset.i);
+      btn.textContent = ticBoard[i];
+      btn.onclick = () => {
+        if (ticBoard[i] || ticTurn !== "X" || ticWinner()) return;
+        ticBoard[i] = "X";
+        if (ticWinner()) {
+          result(ticWinner() === "X" ? "আপনি জিতেছেন!" : "কম্পিউটার জিতেছে!");
+          if (ticWinner() === "X") score(10);
+          drawTic();
+          return;
+        }
+        if (ticBoard.every(Boolean)) {
+          result("ড্র হয়েছে!");
+          drawTic();
+          return;
+        }
+        ticTurn = "O";
+        const empty = ticBoard.map((v,i)=>v ? -1 : i).filter(i=>i>=0);
+        const move = empty[Math.floor(Math.random()*empty.length)];
+        ticBoard[move] = "O";
+        ticTurn = "X";
+        if (ticWinner()) result("কম্পিউটার জিতেছে!");
+        else if (ticBoard.every(Boolean)) result("ড্র হয়েছে!");
+        drawTic();
+      };
+    });
+  }
+
+  function ticWinner() {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],
+                   [0,3,6],[1,4,7],[2,5,8],
+                   [0,4,8],[2,4,6]];
+    for (const line of lines) {
+      const [a,b,c] = line;
+      if (ticBoard[a] && ticBoard[a] === ticBoard[b] &&
+          ticBoard[b] === ticBoard[c]) return ticBoard[a];
+    }
+    return "";
+  }
+
+  // 10. RUNNER CHALLENGE
+  function showRunner() {
+    runnerPosition = 1;
+    runnerObstacles = [Math.floor(Math.random()*3)];
+    content(`
+      <p>⬅️ ➡️ বোতাম দিয়ে খেলোয়াড় সরান। বাধা এড়িয়ে চলুন।</p>
+      <div class="pp-track" id="ppRunnerTrack">
+        <span>⬜</span><span>🏃</span><span>⬜</span>
+      </div>
+      <button class="pp-btn" id="ppLeft">⬅️</button>
+      <button class="pp-btn" id="ppRight">➡️</button>
+      <button class="pp-btn" id="ppRunnerStart">শুরু</button>
+    `);
+
+    const draw = () => {
+      const cells = ["⬜","⬜","⬜"];
+      cells[runnerPosition] = "🏃";
+      cells[runnerObstacles[0]] = "🚧";
+      $("#ppRunnerTrack").innerHTML = cells.map(x=>`<span>${x}</span>`).join("");
+    };
+
+    $("#ppLeft").onclick = () => {
+      runnerPosition = Math.max(0,runnerPosition-1);
+      draw();
+    };
+    $("#ppRight").onclick = () => {
+      runnerPosition = Math.min(2,runnerPosition+1);
+      draw();
+    };
+    $("#ppRunnerStart").onclick = () => {
+      clearInterval(runnerInterval);
+      let count = 0;
+      result("দৌড় শুরু হয়েছে!");
+      runnerInterval = setInterval(() => {
+        count++;
+        runnerObstacles = [Math.floor(Math.random()*3)];
+        draw();
+        if (runnerPosition === runnerObstacles[0]) {
+          clearInterval(runnerInterval);
+          result("বাধায় ধাক্কা! আবার চেষ্টা করুন।");
+        } else if (count >= 10) {
+          clearInterval(runnerInterval);
+          result("দারুণ! আপনি শেষ করেছেন!");
+          score(20);
+        }
+      }, 800);
+    };
+    draw();
+  }
+
+  createApp();
+})();
+
 </body>
 </html>
