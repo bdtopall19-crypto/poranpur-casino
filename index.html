@@ -19,6 +19,7 @@ body{
 }
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
+button:disabled{opacity:.6;cursor:not-allowed}
 header{
   position:sticky;top:0;z-index:5;background:#15151bf2;
   border-bottom:1px solid var(--line);padding:12px 16px;
@@ -86,7 +87,7 @@ footer button.active{color:var(--gold)}
 .play-area{clear:both;text-align:center;padding:15px 0;min-height:260px}
 .play-area h2{color:var(--gold)}
 .play-btn{background:var(--gold);color:#211a0b;padding:11px 20px;border-radius:10px;font-weight:bold;margin:5px}
-.game-result{color:#ffdc7d;font-weight:bold;margin:12px}
+.game-result{color:#ffdc7d;font-weight:bold;margin:12px;line-height:1.9}
 .card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:15px 0}
 .play-card{
   background:#fff;color:#161616;border-radius:8px;min-height:90px;
@@ -309,27 +310,85 @@ function heading(title,description){
 
 /* ১. ১০ কার্ড স্পিন */
 function tenCardGame(el){
- el.innerHTML=heading("🃏 ১০ কার্ড স্পিন","স্পিন চাপলে একসঙ্গে ১০টি কার্ড উঠবে।")+
- `<button class="play-btn" id="cardSpin">স্পিন করুন</button>
+ el.innerHTML=heading(
+  "🃏 ১০ কার্ড স্পিন",
+  "চাকা ঘুরবে, থামলে একসঙ্গে ১০টি কার্ড উঠবে।"
+ )+
+ `<div class="wheel" id="cardWheel">🃏</div>
+ <button class="play-btn" id="cardSpin">SPIN</button>
  <div id="cardResult" class="card-grid"></div>
  <div id="cardMessage" class="game-result"></div>`;
 
- $("cardSpin").onclick=()=>{
-  const suits=["♥️","♠️","♣️","♦️"];
-  const ranks=["A","K","Q","J","10","9","8","7","6","5"];
-  const cards=[];
-  while(cards.length<10){
-   const rank=ranks[Math.floor(Math.random()*ranks.length)];
-   const suit=suits[Math.floor(Math.random()*suits.length)];
-   cards.push({rank,suit});
-  }
-  $("cardResult").innerHTML=cards.map(c=>{
-   const red=["♥️","♦️"].includes(c.suit);
-   return `<div class="play-card ${red?"red-card":""}">
-    <span>${c.rank}</span><span>${c.suit}</span>
-   </div>`;
-  }).join("");
-  $("cardMessage").textContent="১০টি কার্ড একসঙ্গে উঠেছে!";
+ const btn=$("cardSpin");
+ let rotation=0;
+ let busy=false;
+
+ btn.onclick=()=>{
+  if(busy)return;
+
+  busy=true;
+  btn.disabled=true;
+  btn.textContent="ঘুরছে...";
+
+  rotation+=1800+Math.floor(Math.random()*720);
+  $("cardWheel").style.transform=`rotate(${rotation}deg)`;
+  $("cardResult").innerHTML="";
+  $("cardMessage").textContent="চাকা ঘুরছে...";
+
+  setTimeout(()=>{
+   const suits=["♥","♠","♣","♦"];
+   const ranks=["A","K","Q","J","10","9","8","7","6","5","4","3","2"];
+
+   let big=0;
+   let medium=0;
+   let small=0;
+   let total=0;
+
+   const cards=Array.from({length:10},()=>({
+    rank:ranks[Math.floor(Math.random()*ranks.length)],
+    suit:suits[Math.floor(Math.random()*suits.length)]
+   }));
+
+   $("cardResult").innerHTML=cards.map((c,i)=>{
+    let amount,label;
+
+    if(["A","K","Q"].includes(c.rank)){
+     amount=3;
+     label="বড়";
+     big++;
+    }else if(["J","10","9","8","7","6"].includes(c.rank)){
+     amount=1;
+     label="মাঝারি";
+     medium++;
+    }else{
+     amount=.5;
+     label="ছোট";
+     small++;
+    }
+
+    total+=amount;
+
+    const red=["♥","♦"].includes(c.suit);
+
+    return `<div class="play-card ${red?"red-card":""}">
+     <small>${bn(i+1)} নম্বর</small>
+     <span>${c.rank}</span>
+     <span>${c.suit}</span>
+     <small>${label}</small>
+    </div>`;
+   }).join("");
+
+   $("cardMessage").innerHTML=
+    `বড় কার্ড: ${bn(big)} × ৩ = ${bn(big*3)} টাকা<br>
+     মাঝারি কার্ড: ${bn(medium)} × ১ = ${bn(medium)} টাকা<br>
+     ছোট কার্ড: ${bn(small)} × ০.৫০ = ${bn(small*.5)} টাকা<br>
+     <strong>মোট: ${bn(total.toFixed(2))} ভার্চুয়াল টাকা</strong><br>
+     <small>এটি শুধু গেমের ফলাফল, ওয়ালেটে যোগ হবে না।</small>`;
+
+   busy=false;
+   btn.disabled=false;
+   btn.textContent="আবার SPIN";
+  },2250);
  };
 }
 
