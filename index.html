@@ -7,124 +7,69 @@
 <meta name="theme-color" content="#101014">
 <title>পরানপুর</title>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
-:root{
- --bg:#101014;--panel:#1b1b22;--panel2:#24242d;
- --gold:#f5c451;--gold2:#d99b22;--text:#fff;
- --muted:#a5a5b2;--green:#42d392;--red:#ff6474;
-}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,"Noto Sans Bengali",sans-serif}
+:root{--bg:#101014;--panel:#1b1b22;--gold:#f5c451;--muted:#aaa}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,"Noto Sans Bengali",sans-serif}
 button,input{font:inherit}
 button{cursor:pointer}
-header{
- position:sticky;top:0;z-index:5;background:#15151c;
- border-bottom:1px solid #333;padding:13px 16px;
- display:flex;align-items:center;justify-content:space-between
-}
+header{position:sticky;top:0;z-index:5;background:#15151c;border-bottom:1px solid #333;padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
 .logo{font-size:22px;font-weight:900;color:var(--gold)}
-.header-right{display:flex;align-items:center;gap:9px}
-.balance{background:#28251b;border:1px solid #6e5724;
- padding:8px 12px;border-radius:20px;color:var(--gold);font-size:13px}
-.small-btn{background:#292933;color:white;border:1px solid #444;
- padding:8px 12px;border-radius:10px}
-main{max-width:1000px;margin:auto;padding:16px}
-.hero{
- background:linear-gradient(125deg,#3a2b0d,#17171d 65%);
- border:1px solid #70551f;border-radius:20px;padding:22px;
- margin-bottom:18px
-}
+.header-right{display:flex;gap:8px;align-items:center}
+.balance{background:#28251b;border:1px solid #6e5724;padding:8px 10px;border-radius:20px;color:var(--gold);font-size:12px}
+.small-btn{background:#292933;color:white;border:1px solid #444;padding:8px 10px;border-radius:9px}
+main{max-width:1000px;margin:auto;padding:15px}
+.hero{background:linear-gradient(125deg,#3a2b0d,#17171d 65%);border:1px solid #70551f;border-radius:20px;padding:22px;margin-bottom:18px}
 .hero h1{margin:0 0 8px;color:var(--gold);font-size:26px}
 .hero p{color:#ddd;margin:0;font-size:14px;line-height:1.7}
 .section-title{font-size:19px;margin:22px 0 13px}
 .game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.game-card{
- background:linear-gradient(145deg,#25252e,#191920);
- border:1px solid #383842;border-radius:16px;padding:16px;
- min-height:145px;display:flex;flex-direction:column;
- justify-content:space-between;transition:.2s
-}
-.game-card:active{transform:scale(.98)}
+.game-card{background:linear-gradient(145deg,#25252e,#191920);border:1px solid #383842;border-radius:16px;padding:15px;min-height:145px;display:flex;flex-direction:column;justify-content:space-between}
 .game-icon{font-size:35px}
 .game-card h3{margin:9px 0 5px;font-size:16px}
 .game-card p{margin:0;color:var(--muted);font-size:12px}
-.play-btn{
- margin-top:13px;background:linear-gradient(100deg,var(--gold),#d9951c);
- border:0;color:#211805;font-weight:bold;padding:10px;border-radius:10px
-}
+.play-btn,.action-btn,.game-content button{margin-top:12px;background:linear-gradient(100deg,var(--gold),#d9951c);border:0;color:#211805;font-weight:bold;padding:11px 14px;border-radius:10px}
 .note{font-size:12px;color:#aaa;line-height:1.7;margin:18px 0}
-.bottom-nav{
- position:sticky;bottom:0;background:#17171e;border-top:1px solid #333;
- display:flex;justify-content:space-around;padding:10px 4px;
- z-index:4
-}
+.bottom-nav{position:sticky;bottom:0;background:#17171e;border-top:1px solid #333;display:flex;justify-content:space-around;padding:10px 4px;z-index:4}
 .bottom-nav button{background:none;border:0;color:#aaa;font-size:12px}
 .bottom-nav button span{display:block;font-size:20px;margin-bottom:3px}
-.modal{
- display:none;position:fixed;inset:0;background:#000d;z-index:10;
- align-items:center;justify-content:center;padding:12px
-}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:12px}
 .modal.show{display:flex}
-.modal-box{
- width:100%;max-width:520px;max-height:92vh;overflow:auto;
- background:#1b1b23;border:1px solid #6c5427;border-radius:19px;padding:17px
-}
-.modal-head{display:flex;justify-content:space-between;align-items:center;
- border-bottom:1px solid #383842;padding-bottom:12px}
+.modal-box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#1b1b23;border:1px solid #6c5427;border-radius:19px;padding:17px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #383842;padding-bottom:12px}
 .modal-head h2{font-size:19px;color:var(--gold);margin:0}
-.close{background:#34343e;color:white;border:0;border-radius:9px;
- padding:7px 12px}
+.close{background:#34343e;color:white;border:0;border-radius:9px;padding:7px 12px}
 .game-content{text-align:center;padding:18px 2px}
-.game-content button,.action-btn{
- background:linear-gradient(100deg,var(--gold),#d99a25);
- color:#211805;border:0;padding:12px 17px;border-radius:11px;
- font-weight:bold;margin:5px
-}
-.result{font-size:19px;color:var(--gold);min-height:30px;margin:15px 0}
+.result{font-size:18px;color:var(--gold);min-height:30px;margin:15px 0}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.play-card{
- background:#eee;color:#171717;border-radius:9px;min-height:75px;
- display:flex;align-items:center;justify-content:center;
- font-size:21px;font-weight:bold;border:2px solid #d3aa4c
-}
+.play-card{background:#eee;color:#171717;border-radius:9px;min-height:75px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;border:2px solid #d3aa4c}
 .play-card.red{color:#df3449}
-.play-card.hidden{background:linear-gradient(135deg,#47320b,#17171c);
- color:var(--gold)}
 .dice{font-size:65px;margin:12px}
-.slot{font-size:42px;letter-spacing:8px;background:#101014;
- padding:20px;border-radius:12px;margin:15px 0}
+.slot{font-size:38px;letter-spacing:5px;background:#101014;padding:20px;border-radius:12px;margin:15px 0}
 .wheel{font-size:60px;margin:20px}
 .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.memory-card{height:65px;background:#343440;color:white;border:1px solid #555;
- border-radius:9px;font-size:23px}
+.memory-card{height:65px;background:#343440;color:white;border:1px solid #555;border-radius:9px;font-size:23px}
 .memory-card.open{background:#f1d17c;color:#171717}
-.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
- max-width:290px;margin:15px auto}
-.ttt button{height:80px;font-size:32px;background:#30303b;color:white;
- border:1px solid #555;border-radius:10px}
-.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
- max-width:290px;margin:15px auto}
-.puzzle button{height:70px;background:#383844;color:white;border:0;
- border-radius:9px;font-size:22px}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:290px;margin:15px auto}
+.ttt button{height:80px;font-size:32px;background:#30303b;color:white;border:1px solid #555;border-radius:10px}
+.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:290px;margin:15px auto}
+.puzzle button{height:70px;background:#383844;color:white;border:0;border-radius:9px;font-size:22px}
 .puzzle button.empty{background:#15151c}
 .bubble-area{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-.bubble-area button{height:48px;border-radius:50%;border:0;
- background:#4e83c7;color:white;font-weight:bold}
-.runner{height:180px;background:linear-gradient(#24243a,#15151c);
- border-radius:12px;position:relative;overflow:hidden;margin:15px 0}
+.bubble-area button{height:48px;border-radius:50%;border:0;background:#4e83c7;color:white;font-weight:bold}
+.runner{height:180px;background:linear-gradient(#24243a,#15151c);border-radius:12px;position:relative;overflow:hidden;margin:15px 0}
 .runner-player{position:absolute;bottom:15px;left:25%;font-size:35px}
 .runner-obstacle{position:absolute;bottom:15px;right:10%;font-size:30px}
-input{background:#101014;border:1px solid #555;color:white;
- padding:12px;border-radius:9px;width:100%;margin:7px 0}
-.auth-box{max-width:380px;margin:50px auto;padding:20px;background:#202029;
- border:1px solid #665022;border-radius:17px}
+input{background:#101014;border:1px solid #555;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}
+.auth-box{max-width:380px;margin:auto;padding:20px;background:#202029;border:1px solid #665022;border-radius:17px}
 .auth-box h2{color:var(--gold)}
-.hidden-section{display:none}
 @media(min-width:650px){.game-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -140,14 +85,9 @@ input{background:#101014;border:1px solid #555;color:white;
   <h1>পরানপুর গেমস</h1>
   <p>স্বাগতম! পছন্দের গেম বেছে নিন এবং মজার গেমপ্লে উপভোগ করুন।</p>
  </section>
-
  <h2 class="section-title">🎮 সব গেম</h2>
  <div class="game-grid" id="gameGrid"></div>
-
- <p class="note">
-  নোট: এই অ্যাপের গেমগুলো বিনোদনের জন্য। গেমের ফলাফল শুধু স্কোর হিসেবে দেখানো হয়।
-  ভার্চুয়াল টাকা নগদে রূপান্তর, উত্তোলন বা বাজি হিসেবে ব্যবহার করা যাবে না।
- </p>
+ <p class="note">সব গেম বিনোদনের জন্য। গেমের ফলাফল শুধু স্কোর হিসেবে দেখানো হয়। ভার্চুয়াল টাকা নগদে রূপান্তর, উত্তোলন বা বাজি হিসেবে ব্যবহার করা যাবে না।</p>
 </main>
 
 <div class="bottom-nav">
@@ -158,23 +98,18 @@ input{background:#101014;border:1px solid #555;color:white;
 
 <div class="modal" id="gameModal">
  <div class="modal-box">
-  <div class="modal-head">
-   <h2 id="gameTitle">গেম</h2>
-   <button class="close" onclick="closeGame()">বন্ধ ✕</button>
-  </div>
+  <div class="modal-head"><h2 id="gameTitle">গেম</h2><button class="close" onclick="closeGame()">বন্ধ ✕</button></div>
   <div class="game-content" id="gameContent"></div>
  </div>
 </div>
 
 <div class="modal" id="profileModal">
  <div class="modal-box">
-  <div class="modal-head">
-   <h2>আমার প্রোফাইল</h2>
-   <button class="close" onclick="closeProfile()">✕</button>
-  </div>
+  <div class="modal-head"><h2>আমার প্রোফাইল</h2><button class="close" onclick="closeProfile()">✕</button></div>
   <div class="game-content">
    <div style="font-size:45px">👤</div>
    <h3 id="profileName">ব্যবহারকারী</h3>
+   <p id="profileEmail"></p>
    <p>ভার্চুয়াল টাকা: ৳<span id="profileBalance">0</span></p>
    <p style="color:#aaa;font-size:12px">এটি বিনোদনের জন্য প্রদর্শিত ভার্চুয়াল ব্যালেন্স।</p>
   </div>
@@ -183,18 +118,37 @@ input{background:#101014;border:1px solid #555;color:white;
 
 <div class="modal" id="authModal">
  <div class="modal-box">
-  <div class="auth-box" style="margin:0">
-   <h2>পরানপুর লগইন</h2>
+  <div class="auth-box">
+   <h2>পরানপুর অ্যাকাউন্ট</h2>
+   <div style="display:flex;gap:8px">
+    <button class="action-btn" style="flex:1" onclick="setAuthMode('register')">নতুন অ্যাকাউন্ট</button>
+    <button class="action-btn" style="flex:1" onclick="setAuthMode('login')">লগইন</button>
+   </div>
    <input id="authName" placeholder="আপনার নাম">
    <input id="authEmail" type="email" placeholder="ইমেইল">
-   <input id="authPassword" type="password" placeholder="পাসওয়ার্ড">
-   <button class="action-btn" style="width:100%" onclick="login()">লগইন / রেজিস্ট্রেশন</button>
-   <p style="font-size:12px;color:#aaa">এটি আপাতত লোকাল ডেমো লগইন। Firebase Auth যুক্ত করা হয়নি।</p>
+   <input id="authPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+   <button class="action-btn" id="authSubmit" style="width:100%" onclick="submitAuth()">অ্যাকাউন্ট তৈরি করুন</button>
+   <p id="authMessage" style="font-size:13px;color:#f5c451;line-height:1.6"></p>
   </div>
  </div>
 </div>
 
 <script>
+/* Firebase configuration: user's existing md-morshed-video project */
+const firebaseConfig={
+ apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+ authDomain:"md-morshed-video.firebaseapp.com",
+ projectId:"md-morshed-video",
+ storageBucket:"md-morshed-video.firebasestorage.app",
+ messagingSenderId:"580588752961",
+ appId:"1:580588752961:web:636ed6279a3c17c51536c0",
+ measurementId:"G-17K5918DKT"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
 const games=[
  {id:0,name:"১০ কার্ড স্পিন",icon:"🃏",desc:"একবারে ১০টি কার্ড তুলুন"},
  {id:1,name:"লাকি ৭৭৭",icon:"🎰",desc:"তিনটি সংখ্যা মিলিয়ে দেখুন"},
@@ -209,9 +163,10 @@ const games=[
 ];
 
 let currentGame=null;
-let playerName=localStorage.getItem("poranpur_name")||"অতিথি";
-let virtualBalance=Number(localStorage.getItem("poranpur_balance")||0);
-let gameScore=0;
+let playerName="অতিথি";
+let currentUser=null;
+let authMode="register";
+let virtualBalance=0;
 
 function updateBalance(){
  document.getElementById("balance").textContent=virtualBalance;
@@ -220,18 +175,15 @@ function updateBalance(){
 function renderGames(){
  document.getElementById("gameGrid").innerHTML=games.map(g=>`
  <div class="game-card">
-  <div>
-   <div class="game-icon">${g.icon}</div>
-   <h3>${g.name}</h3>
-   <p>${g.desc}</p>
-  </div>
+  <div><div class="game-icon">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p></div>
   <button class="play-btn" onclick="openGame(${g.id})">খেলুন</button>
  </div>`).join("");
 }
-function showHome(){document.getElementById("home").style.display="block"}
-function showGames(){document.getElementById("home").scrollIntoView({behavior:"smooth"})}
+function showHome(){document.getElementById("home").scrollIntoView({behavior:"smooth"})}
+function showGames(){showHome()}
 function openProfile(){
  document.getElementById("profileName").textContent=playerName;
+ document.getElementById("profileEmail").textContent=currentUser?.email||"";
  document.getElementById("profileModal").classList.add("show");
 }
 function closeProfile(){document.getElementById("profileModal").classList.remove("show")}
@@ -239,207 +191,215 @@ function closeGame(){
  document.getElementById("gameModal").classList.remove("show");
  currentGame=null;
 }
-function logout(){
- localStorage.removeItem("poranpur_name");
- playerName="অতিথি";
- document.getElementById("authModal").classList.add("show");
+function setAuthMode(mode){
+ authMode=mode;
+ document.getElementById("authName").style.display=mode==="register"?"block":"none";
+ document.getElementById("authSubmit").textContent=mode==="register"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
+ document.getElementById("authMessage").textContent="";
 }
-function login(){
- let name=document.getElementById("authName").value.trim();
- let email=document.getElementById("authEmail").value.trim();
- let password=document.getElementById("authPassword").value;
- if(!name||!email||password.length<4){
-  alert("নাম, ইমেইল ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");return;
+async function submitAuth(){
+ const name=document.getElementById("authName").value.trim();
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const message=document.getElementById("authMessage");
+ const btn=document.getElementById("authSubmit");
+
+ if(!email||password.length<6||(authMode==="register"&&!name)){
+  message.textContent="সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return;
  }
- playerName=name;
- localStorage.setItem("poranpur_name",name);
- document.getElementById("authModal").classList.remove("show");
+ btn.disabled=true;
+ message.textContent="অপেক্ষা করুন...";
+ try{
+  if(authMode==="register"){
+   const result=await auth.createUserWithEmailAndPassword(email,password);
+   await result.user.updateProfile({displayName:name});
+   await db.collection("users").doc(result.user.uid).set({
+    uid:result.user.uid,name,email,virtualBalance:0,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }else{
+   const result=await auth.signInWithEmailAndPassword(email,password);
+   const ref=db.collection("users").doc(result.user.uid);
+   const doc=await ref.get();
+   if(!doc.exists){
+    await ref.set({
+     uid:result.user.uid,name:result.user.displayName||email.split("@")[0],
+     email,virtualBalance:0,
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+   }
+  }
+  message.textContent="সফল হয়েছে!";
+ }catch(error){
+  const errors={
+   "auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন নির্বাচন করুন।",
+   "auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+   "auth/weak-password":"পাসওয়ার্ড আরও শক্তিশালী করুন।",
+   "auth/invalid-email":"সঠিক ইমেইল লিখুন।",
+   "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+  };
+  message.textContent=errors[error.code]||error.message;
+ }finally{btn.disabled=false;}
 }
+async function logout(){
+ try{await auth.signOut()}catch(e){alert(e.message)}
+}
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(user){
+  try{
+   const ref=db.collection("users").doc(user.uid);
+   const doc=await ref.get();
+   const data=doc.exists?doc.data():{};
+   playerName=data.name||user.displayName||user.email||"ব্যবহারকারী";
+   virtualBalance=Number(data.virtualBalance||0);
+   document.getElementById("authModal").classList.remove("show");
+   document.getElementById("profileName").textContent=playerName;
+   updateBalance();
+  }catch(e){
+   document.getElementById("authMessage").textContent="প্রোফাইল পড়া যায়নি: "+e.message;
+  }
+ }else{
+  playerName="অতিথি";
+  virtualBalance=0;
+  updateBalance();
+  document.getElementById("authModal").classList.add("show");
+  setAuthMode("register");
+ }
+});
+
 function openGame(id){
  currentGame=id;
  document.getElementById("gameTitle").textContent=games[id].name;
  document.getElementById("gameModal").classList.add("show");
- let c=document.getElementById("gameContent");
+ const c=document.getElementById("gameContent");
  c.innerHTML="";
- switch(id){
-  case 0: cardGame(c);break;
-  case 1: slotGame(c);break;
-  case 2: diceGame(c);break;
-  case 3: wheelGame(c);break;
-  case 4: fruitGame(c);break;
-  case 5: memoryGame(c);break;
-  case 6: puzzleGame(c);break;
-  case 7: bubbleGame(c);break;
-  case 8: ticTacToe(c);break;
-  case 9: runnerGame(c);break;
- }
+ [cardGame,slotGame,diceGame,wheelGame,fruitGame,memoryGame,puzzleGame,bubbleGame,ticTacToe,runnerGame][id](c);
 }
-function showResult(text){
- document.getElementById("gameResult").textContent=text;
-}
-function scoreMessage(score){
- return "আপনার স্কোর: "+score+" — এটি শুধু গেম স্কোর।";
-}
+function showResult(text){document.getElementById("gameResult").textContent=text}
 
-/* ১. ১০ কার্ড স্পিন */
+/* ১. ১০ কার্ড */
 function cardGame(c){
- c.innerHTML=`
- <p>স্পিন চাপলে একবারে ১০টি কার্ড উঠবে।</p>
- <div class="cards" id="cards"></div>
- <div class="result" id="gameResult">প্রস্তুত?</div>
+ c.innerHTML=`<p>স্পিন চাপলে একবারে ১০টি কার্ড উঠবে।</p>
+ <div class="cards" id="cards"></div><div class="result" id="gameResult">প্রস্তুত?</div>
  <button onclick="spinCards()">🎴 স্পিন করুন</button>`;
 }
 function spinCards(){
- let deck=["A","K","Q","J","10","9","8","7","6","5","4","3","2"];
- let suits=["♠","♥","♦","♣"];
- let values=["A","K","Q"];
- let score=0;
- let chosen=[];
+ const deck=["A","K","Q","J","10","9","8","7","6","5","4","3","2"];
+ const suits=["♠","♥","♦","♣"];
+ let score=0,chosen=[];
  for(let i=0;i<10;i++){
-  let rank=deck[Math.floor(Math.random()*deck.length)];
-  let suit=suits[Math.floor(Math.random()*4)];
+  const rank=deck[Math.floor(Math.random()*deck.length)];
+  const suit=suits[Math.floor(Math.random()*4)];
   chosen.push({rank,suit});
-  if(values.includes(rank))score+=3;
+  if(["A","K","Q"].includes(rank))score+=3;
   else if(["J","10","9","8","7","6"].includes(rank))score+=1;
-  else score+=0.5;
+  else score+=.5;
  }
- document.getElementById("cards").innerHTML=chosen.map(card=>
- `<div class="play-card ${card.suit==="♥"||card.suit==="♦"?"red":""}">
- ${card.rank}<br>${card.suit}</div>`).join("");
+ document.getElementById("cards").innerHTML=chosen.map(x=>
+ `<div class="play-card ${x.suit==="♥"||x.suit==="♦"?"red":""}">${x.rank}<br>${x.suit}</div>`).join("");
  showResult("মোট স্কোর: "+score);
 }
 
 /* ২. লাকি ৭৭৭ */
 function slotGame(c){
- c.innerHTML=`
- <p>স্পিন চাপুন এবং তিনটি সংখ্যা দেখুন।</p>
+ c.innerHTML=`<p>তিনটি চিহ্ন মিলিয়ে দেখুন।</p>
  <div class="slot" id="slot">7️⃣ 7️⃣ 7️⃣</div>
  <div class="result" id="gameResult">শুভকামনা!</div>
  <button onclick="spinSlot()">স্পিন</button>`;
 }
 function spinSlot(){
- let n=["7️⃣","🍒","💎","⭐","🍀","🔔"];
- let a=Array.from({length:3},()=>n[Math.floor(Math.random()*n.length)]);
+ const n=["7️⃣","🍒","💎","⭐","🍀","🔔"];
+ const a=Array.from({length:3},()=>n[Math.floor(Math.random()*n.length)]);
  document.getElementById("slot").textContent=a.join(" ");
- showResult(a.every(x=>x===a[0])?"তিনটি মিলেছে! দারুণ!":"আবার চেষ্টা করুন!");
+ showResult(a.every(x=>x===a[0])?"তিনটি মিলেছে!":"আবার চেষ্টা করুন!");
 }
 
 /* ৩. ডাইস */
 function diceGame(c){
- c.innerHTML=`
- <p>পাশা ঘুরিয়ে ১ থেকে ৬ এর ফল দেখুন।</p>
- <div class="dice" id="dice">🎲</div>
- <div class="result" id="gameResult">পাশা প্রস্তুত</div>
- <button onclick="rollDice()">পাশা ঘোরান</button>`;
+ c.innerHTML=`<p>পাশা ঘুরিয়ে ফল দেখুন।</p><div class="dice" id="dice">🎲</div>
+ <div class="result" id="gameResult">প্রস্তুত</div><button onclick="rollDice()">পাশা ঘোরান</button>`;
 }
 function rollDice(){
- let n=1+Math.floor(Math.random()*6);
+ const n=1+Math.floor(Math.random()*6);
  document.getElementById("dice").textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][n];
  showResult("ফলাফল: "+n);
 }
 
 /* ৪. লাকি হুইল */
 function wheelGame(c){
- c.innerHTML=`
- <p>চাকা ঘুরিয়ে একটি রঙ নির্বাচন করুন।</p>
- <div class="wheel" id="wheel">🎡</div>
- <div class="result" id="gameResult">চাকা থামার অপেক্ষা</div>
+ c.innerHTML=`<p>চাকা ঘুরিয়ে একটি রঙ নির্বাচন করুন।</p>
+ <div class="wheel" id="wheel">🎡</div><div class="result" id="gameResult">প্রস্তুত</div>
  <button onclick="spinWheel()">চাকা ঘোরান</button>`;
 }
 function spinWheel(){
- let options=["🔴 লাল","🟡 হলুদ","🟢 সবুজ","🔵 নীল","🟣 বেগুনি","⭐ সোনালি"];
- let w=document.getElementById("wheel");
+ const options=["🔴 লাল","🟡 হলুদ","🟢 সবুজ","🔵 নীল","🟣 বেগুনি","⭐ সোনালি"];
+ const w=document.getElementById("wheel");
  w.style.transform="rotate(720deg)";
- setTimeout(()=>{
-  w.style.transform="rotate(0deg)";
-  showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)]);
- },450);
+ setTimeout(()=>{w.style.transform="rotate(0deg)";showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)])},450);
 }
 
 /* ৫. ফল মিলাও */
 function fruitGame(c){
- c.innerHTML=`
- <p>একই দুটি ফল খুঁজে বের করুন।</p>
+ c.innerHTML=`<p>একই দুটি ফল খুঁজে বের করুন।</p>
  <div class="result" id="gameResult">দুটি ফল নির্বাচন করুন</div>
  <div class="memory-grid" id="fruitGrid"></div>
- <button onclick="fruitGame(document.getElementById('gameContent'))">নতুন খেলা</button>`;
- let fruits=["🍎","🍌","🍇","🍒","🍉","🍍","🍓","🥝"];
- let arr=[...fruits,...fruits].sort(()=>Math.random()-.5);
+ <button onclick="openGame(4)">নতুন খেলা</button>`;
+ const fruits=["🍎","🍌","🍇","🍒","🍉","🍍","🍓","🥝"];
+ const arr=[...fruits,...fruits].sort(()=>Math.random()-.5);
  let first=null,lock=false,matched=0;
- let grid=document.getElementById("fruitGrid");
- grid.innerHTML=arr.map((f,i)=>`<button class="memory-card" data-i="${i}">?</button>`).join("");
- grid.querySelectorAll("button").forEach((b,i)=>{
-  b.onclick=()=>{
-   if(lock||b.classList.contains("open"))return;
-   b.textContent=arr[i];b.classList.add("open");
-   if(first===null){first=b;return}
-   if(first.textContent===b.textContent){
-    matched+=2;first=null;
-    if(matched===16)showResult("অভিনন্দন! সব ফল মিলেছে!");
-   }else{
-    lock=true;let old=first;first=null;
-    setTimeout(()=>{old.textContent="?";b.textContent="?";
-     old.classList.remove("open");b.classList.remove("open");lock=false},700);
-   }
-  };
+ const grid=document.getElementById("fruitGrid");
+ grid.innerHTML=arr.map(()=>`<button class="memory-card">?</button>`).join("");
+ grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+  if(lock||b.classList.contains("open"))return;
+  b.textContent=arr[i];b.classList.add("open");
+  if(!first){first=b;return}
+  if(first.textContent===b.textContent){matched+=2;first=null;if(matched===16)showResult("সব ফল মিলেছে!")}
+  else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700)}
  });
 }
 
 /* ৬. মেমোরি কার্ড */
 function memoryGame(c){
- let icons=["🐱","🐶","🐼","🦊","🐸","🐵","🐯","🐰"];
- let arr=[...icons,...icons].sort(()=>Math.random()-.5);
+ const icons=["🐱","🐶","🐼","🦊","🐸","🐵","🐯","🐰"];
+ const arr=[...icons,...icons].sort(()=>Math.random()-.5);
  let first=null,lock=false,matched=0;
  c.innerHTML=`<p>একই ছবির জোড়া খুঁজুন।</p>
  <div class="result" id="gameResult">জোড়া মিলান</div>
  <div class="memory-grid" id="memoryGrid"></div>
  <button onclick="openGame(5)">আবার খেলুন</button>`;
- let grid=document.getElementById("memoryGrid");
- grid.innerHTML=arr.map((x,i)=>`<button class="memory-card" data-i="${i}">?</button>`).join("");
- grid.querySelectorAll("button").forEach((b,i)=>{
-  b.onclick=()=>{
-   if(lock||b.classList.contains("open"))return;
-   b.textContent=arr[i];b.classList.add("open");
-   if(!first){first=b;return}
-   if(first.textContent===b.textContent){
-    matched+=2;first=null;
-    showResult("মিলেছে! "+matched+"/16");
-    if(matched===16)showResult("অভিনন্দন! সব জোড়া মিলেছে!");
-   }else{
-    lock=true;let old=first;first=null;
-    setTimeout(()=>{old.textContent="?";b.textContent="?";
-     old.classList.remove("open");b.classList.remove("open");lock=false},700);
-   }
-  };
+ const grid=document.getElementById("memoryGrid");
+ grid.innerHTML=arr.map(()=>`<button class="memory-card">?</button>`).join("");
+ grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+  if(lock||b.classList.contains("open"))return;
+  b.textContent=arr[i];b.classList.add("open");
+  if(!first){first=b;return}
+  if(first.textContent===b.textContent){matched+=2;first=null;showResult("মিলেছে! "+matched+"/16");if(matched===16)showResult("সব জোড়া মিলেছে!")}
+  else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700)}
  });
 }
 
 /* ৭. নাম্বার পাজল */
 function puzzleGame(c){
  let nums=[1,2,3,4,5,6,7,8,0];
- nums.sort(()=>Math.random()-.5);
- // Solvable shuffle: start from solved board and make legal moves
- nums=[1,2,3,4,5,6,7,8,0];
- for(let k=0;k<45;k++){
-  let z=nums.indexOf(0);
-  let moves=[z-3,z+3];
+ for(let k=0;k<60;k++){
+  const z=nums.indexOf(0),moves=[z-3,z+3];
   if(z%3>0)moves.push(z-1);
   if(z%3<2)moves.push(z+1);
-  let n=moves[Math.floor(Math.random()*moves.length)];
-  if(n>=0&&n<9){[nums[z],nums[n]]=[nums[n],nums[z]]}
+  const n=moves[Math.floor(Math.random()*moves.length)];
+  if(n>=0&&n<9)[nums[z],nums[n]]=[nums[n],nums[z]];
  }
  c.innerHTML=`<p>১ থেকে ৮ পর্যন্ত সংখ্যা সাজান।</p>
  <div class="result" id="gameResult">খেলা শুরু!</div>
- <div class="puzzle" id="puzzle"></div>
- <button onclick="openGame(6)">নতুন পাজল</button>`;
- let grid=document.getElementById("puzzle");
+ <div class="puzzle" id="puzzle"></div><button onclick="openGame(6)">নতুন পাজল</button>`;
+ const grid=document.getElementById("puzzle");
  function draw(){
-  grid.innerHTML=nums.map((n,i)=>`<button class="${n===0?"empty":""}" data-i="${i}">${n||""}</button>`).join("");
+  grid.innerHTML=nums.map(n=>`<button class="${n===0?"empty":""}">${n||""}</button>`).join("");
   grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
-   let z=nums.indexOf(0);
+   const z=nums.indexOf(0);
    if(Math.abs(i-z)===3||(Math.floor(i/3)===Math.floor(z/3)&&Math.abs(i-z)===1)){
     [nums[i],nums[z]]=[nums[z],nums[i]];draw();
-    if(nums.join(",")==="1,2,3,4,5,6,7,8,0")showResult("পাজল সম্পূর্ণ! অভিনন্দন!");
+    if(nums.join(",")==="1,2,3,4,5,6,7,8,0")showResult("পাজল সম্পূর্ণ!");
    }
   });
  }
@@ -448,58 +408,46 @@ function puzzleGame(c){
 
 /* ৮. বাবল শুটার */
 function bubbleGame(c){
- let colors=["🔴","🟡","🔵","🟢","🟣"];
+ const colors=["🔴","🟡","🔵","🟢","🟣"];
  let count=0;
  c.innerHTML=`<p>বাবলে ট্যাপ করে পপ করুন!</p>
  <div class="result" id="gameResult">স্কোর: ০</div>
- <div class="bubble-area" id="bubbleArea"></div>
- <button onclick="bubbleGame(document.getElementById('gameContent'))">নতুন খেলা</button>`;
- let area=document.getElementById("bubbleArea");
+ <div class="bubble-area" id="bubbleArea"></div><button onclick="openGame(7)">নতুন খেলা</button>`;
+ const area=document.getElementById("bubbleArea");
  for(let i=0;i<25;i++){
-  let b=document.createElement("button");
+  const b=document.createElement("button");
   b.textContent=colors[Math.floor(Math.random()*colors.length)];
-  b.onclick=()=>{
-   if(b.disabled)return;
-   b.disabled=true;b.textContent="💥";count++;
-   showResult("স্কোর: "+count);
-   if(count===25)showResult("সব বাবল পপ করেছেন!");
-  };
+  b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.textContent="💥";count++;showResult("স্কোর: "+count);if(count===25)showResult("সব বাবল পপ করেছেন!")};
   area.appendChild(b);
  }
 }
 
 /* ৯. টিক ট্যাক টো */
 function ticTacToe(c){
- let board=Array(9).fill("");
- let over=false;
+ let board=Array(9).fill(""),over=false;
  c.innerHTML=`<p>আপনি X, কম্পিউটার O</p>
  <div class="result" id="gameResult">আপনার চাল</div>
- <div class="ttt" id="ttt"></div>
- <button onclick="openGame(8)">আবার খেলুন</button>`;
- let grid=document.getElementById("ttt");
+ <div class="ttt" id="ttt"></div><button onclick="openGame(8)">আবার খেলুন</button>`;
+ const grid=document.getElementById("ttt");
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function winner(){
-  let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  for(let line of lines){
-   let [a,b,d]=line;
-   if(board[a]&&board[a]===board[b]&&board[b]===board[d])return board[a];
-  }
+  for(const [a,b,d] of lines)if(board[a]&&board[a]===board[b]&&board[b]===board[d])return board[a];
   return board.every(Boolean)?"draw":null;
  }
  function draw(){
-  grid.innerHTML=board.map((v,i)=>`<button data-i="${i}">${v}</button>`).join("");
+  grid.innerHTML=board.map(v=>`<button>${v}</button>`).join("");
   grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>move(i));
  }
  function finish(){
-  let w=winner();
-  if(w){over=true;showResult(w==="X"?"আপনি জিতেছেন!":w==="O"?"কম্পিউটার জিতেছে!":"ড্র হয়েছে!");}
+  const w=winner();
+  if(w){over=true;showResult(w==="X"?"আপনি জিতেছেন!":w==="O"?"কম্পিউটার জিতেছে!":"ড্র হয়েছে!")}
  }
  function move(i){
   if(over||board[i])return;
   board[i]="X";draw();finish();if(over)return;
-  let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+  const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
   if(!empty.length)return;
-  let pick=empty[Math.floor(Math.random()*empty.length)];
-  board[pick]="O";draw();finish();
+  board[empty[Math.floor(Math.random()*empty.length)]]="O";draw();finish();
  }
  draw();
 }
@@ -508,30 +456,21 @@ function ticTacToe(c){
 function runnerGame(c){
  c.innerHTML=`<p>জাম্প চাপুন এবং বাধা এড়ান।</p>
  <div class="result" id="gameResult">স্কোর: ০</div>
- <div class="runner">
-  <div class="runner-player" id="runnerPlayer">🏃</div>
-  <div class="runner-obstacle" id="runnerObstacle">🪨</div>
- </div>
- <button id="jumpBtn">জাম্প করুন</button>
- <button onclick="openGame(9)">নতুন খেলা</button>`;
- let score=0,jumping=false,alive=true;
- let player=document.getElementById("runnerPlayer");
- let obstacle=document.getElementById("runnerObstacle");
- let btn=document.getElementById("jumpBtn");
- let pos=10;
- function jump(){
-  if(jumping||!alive)return;
-  jumping=true;player.style.bottom="90px";
+ <div class="runner"><div class="runner-player" id="runnerPlayer">🏃</div>
+ <div class="runner-obstacle" id="runnerObstacle">🪨</div></div>
+ <button id="jumpBtn">জাম্প করুন</button><button onclick="openGame(9)">নতুন খেলা</button>`;
+ let score=0,jumping=false,alive=true,pos=10;
+ const player=document.getElementById("runnerPlayer");
+ const obstacle=document.getElementById("runnerObstacle");
+ document.getElementById("jumpBtn").onclick=()=>{
+  if(jumping||!alive)return;jumping=true;player.style.bottom="90px";
   setTimeout(()=>{player.style.bottom="15px";jumping=false},450);
- }
- btn.onclick=jump;
- let interval=setInterval(()=>{
-  if(!alive){clearInterval(interval);return}
+ };
+ const timer=setInterval(()=>{
+  if(!alive){clearInterval(timer);return}
   pos+=8;if(pos>100)pos=-5;
   obstacle.style.right=pos+"%";
-  if(pos>20&&pos<38&&!jumping){
-   alive=false;clearInterval(interval);showResult("গেম শেষ! স্কোর: "+score);return;
-  }
+  if(pos>20&&pos<38&&!jumping){alive=false;clearInterval(timer);showResult("গেম শেষ! স্কোর: "+score);return}
   if(pos===-5){score++;showResult("স্কোর: "+score)}
  },100);
 }
@@ -539,9 +478,7 @@ function runnerGame(c){
 /* শুরু */
 renderGames();
 updateBalance();
-if(!localStorage.getItem("poranpur_name")){
- document.getElementById("authModal").classList.add("show");
-}
+setAuthMode("register");
 </script>
 </body>
 </html>
