@@ -4,10 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>পরানপুর - Admin Panel</title>
+<title>পরানপুর অ্যাডমিন</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:#fff;font-family:Arial,sans-serif;padding:18px}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif;padding:18px}
 .container{max-width:700px;margin:auto}
 .panel{background:#1b1b24;padding:20px;border-radius:14px;margin:15px 0}
 h1{color:#f5c451;text-align:center}
@@ -16,7 +16,7 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#e6b943;color:#11
 .reject{background:#d9534f;color:white}
 .secondary{background:#555;color:white}
 .request{background:#292936;padding:14px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
-.small{color:#bbb;font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee}
 #status{color:#f5c451;white-space:pre-wrap}
 </style>
 </head>
@@ -34,167 +34,15 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#e6b943;color:#11
 
 <div class="panel" id="adminPanel" hidden>
 <p id="adminEmail"></p>
-<button id="refreshBtn">রিকোয়েস্ট রিফ্রেশ</button>
+<button id="refreshBtn">রিফ্রেশ</button>
 <button class="secondary" id="logoutBtn">লগআউট</button>
-<h3>পেমেন্ট রিকোয়েস্ট</h3>
+<h3>পেমেন্ট রিকোয়েস্ট</h3>
 <div id="requests">লোড হচ্ছে...</div>
 </div>
 
 <p id="status"></p>
 </div>
 
-<script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-/* নিজের Firebase project-এর আগের config এখানে বসান */
-const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "md-morshed-video.firebaseapp.com",
- projectId: "md-morshed-video",
- storageBucket: "md-morshed-video.appspot.com",
- messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
- appId: "YOUR_APP_ID"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-const ADMIN_EMAIL = "bdtopall19@gmail.com";
-
-const $ = id => document.getElementById(id);
-
-function message(text){
- $("status").textContent = text;
-}
-
-async function apiRequest(path, method="GET"){
- const user = auth.currentUser;
- if(!user) throw new Error("আগে অ্যাডমিন লগইন করুন");
-
- const token = await user.getIdToken();
-
- const response = await fetch(path,{
-  method,
-  headers:{
-   "Authorization":"Bearer "+token,
-   "Content-Type":"application/json"
-  }
- });
-
- const data = await response.json().catch(()=>({}));
-
- if(!response.ok){
-  throw new Error(data.error || data.message || "সার্ভার সমস্যা");
- }
- return data;
-}
-
-async function loadRequests(){
- $("requests").textContent="লোড হচ্ছে...";
- try{
-  const data=await apiRequest("/api/admin/requests");
-  const requests=Array.isArray(data)?data:(data.requests||[]);
-  $("requests").replaceChildren();
-
-  if(!requests.length){
-   $("requests").textContent="কোনো পেমেন্ট রিকোয়েস্ট নেই।";
-   return;
-  }
-
-  requests.forEach(item=>{
-   const card=document.createElement("div");
-   card.className="request";
-
-   const info=document.createElement("p");
-   info.textContent=
-    "ইউজার: "+(item.uid||item.userId||"অজানা")+
-    "\nপরিমাণ: "+(item.amount||0)+
-    "\nTransaction ID: "+(item.transactionId||"")+
-    "\nস্ট্যাটাস: "+(item.status||"pending");
-
-   card.appendChild(info);
-
-   if(item.status==="pending"){
-    const approve=document.createElement("button");
-    approve.textContent="Approve";
-    approve.onclick=()=>handleRequest(item.id,"approve");
-
-    const reject=document.createElement("button");
-    reject.textContent="Reject";
-    reject.className="reject";
-    reject.onclick=()=>handleRequest(item.id,"reject");
-
-    card.append(approve,reject);
-   }
-
-   $("requests").appendChild(card);
-  });
- }catch(error){
-  $("requests").textContent="সমস্যা: "+error.message;
- }
-}
-
-async function handleRequest(id,action){
- const question=action==="approve"
-  ?"এই পেমেন্ট অনুমোদন করবেন?"
-  :"এই পেমেন্ট বাতিল করবেন?";
-
- if(!confirm(question))return;
-
- try{
-  message("প্রক্রিয়া চলছে...");
-  await apiRequest(
-   "/api/admin/requests/"+encodeURIComponent(id)+"/"+action,
-   "POST"
-  );
-  message("সফল হয়েছে।");
-  await loadRequests();
- }catch(error){
-  message("সমস্যা: "+error.message);
- }
-}
-
-$("loginBtn").onclick=async()=>{
- $("loginStatus").textContent="লগইন হচ্ছে...";
- try{
-  const credential=await signInWithEmailAndPassword(
-   auth,
-   $("email").value.trim(),
-   $("password").value
-  );
-
-  if(credential.user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-   await signOut(auth);
-   throw new Error("এই অ্যাকাউন্ট অ্যাডমিন নয়");
-  }
- }catch(error){
-  $("loginStatus").textContent="লগইন ব্যর্থ: "+error.message;
- }
-};
-
-$("refreshBtn").onclick=loadRequests;
-$("logoutBtn").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,user=>{
- if(user && user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
-  $("loginPanel").hidden=true;
-  $("adminPanel").hidden=false;
-  $("adminEmail").textContent="লগইন: "+user.email;
-  loadRequests();
- }else{
-  $("loginPanel").hidden=false;
-  $("adminPanel").hidden=true;
- }
-});
-</script>
+<script type="module" src="/admin.js"></script>
 </body>
 </html>
