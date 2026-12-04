@@ -10,11 +10,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
 :root{--bg:#101014;--panel:#1b1b22;--gold:#f5c451;--muted:#aaa}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,"Noto Sans Bengali",sans-serif}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,"Noto Sans Bengali",sans-serif}
 button,input{font:inherit}
 button{cursor:pointer}
 header{position:sticky;top:0;z-index:5;background:#15151c;border-bottom:1px solid #333;padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
@@ -37,16 +38,16 @@ main{max-width:1000px;margin:auto;padding:15px}
 .bottom-nav{position:sticky;bottom:0;background:#17171e;border-top:1px solid #333;display:flex;justify-content:space-around;padding:10px 4px;z-index:4}
 .bottom-nav button{background:none;border:0;color:#aaa;font-size:12px}
 .bottom-nav button span{display:block;font-size:20px;margin-bottom:3px}
-.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:12px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:8px}
 .modal.show{display:flex}
-.modal-box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#1b1b23;border:1px solid #6c5427;border-radius:19px;padding:17px}
+.modal-box{width:100%;max-width:650px;max-height:95vh;overflow:auto;background:#1b1b23;border:1px solid #6c5427;border-radius:19px;padding:13px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #383842;padding-bottom:12px}
 .modal-head h2{font-size:19px;color:var(--gold);margin:0}
 .close{background:#34343e;color:white;border:0;border-radius:9px;padding:7px 12px}
-.game-content{text-align:center;padding:18px 2px}
-.result{font-size:18px;color:var(--gold);min-height:30px;margin:15px 0}
+.game-content{text-align:center;padding:12px 2px}
+.result{font-size:18px;color:var(--gold);min-height:30px;margin:12px 0}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.play-card{background:#eee;color:#171717;border-radius:9px;min-height:75px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;border:2px solid #d3aa4c}
+.play-card{background:#eee;color:#171717;border-radius:9px;min-height:65px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;border:2px solid #d3aa4c}
 .play-card.red{color:#df3449}
 .dice{font-size:65px;margin:12px}
 .slot{font-size:38px;letter-spacing:5px;background:#101014;padding:20px;border-radius:12px;margin:15px 0}
@@ -55,9 +56,9 @@ main{max-width:1000px;margin:auto;padding:15px}
 .memory-card{height:65px;background:#343440;color:white;border:1px solid #555;border-radius:9px;font-size:23px}
 .memory-card.open{background:#f1d17c;color:#171717}
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:290px;margin:15px auto}
-.ttt button{height:80px;font-size:32px;background:#30303b;color:white;border:1px solid #555;border-radius:10px}
+.ttt button{height:75px;font-size:32px;background:#30303b;color:white;border:1px solid #555;border-radius:10px}
 .puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:290px;margin:15px auto}
-.puzzle button{height:70px;background:#383844;color:white;border:0;border-radius:9px;font-size:22px}
+.puzzle button{height:65px;background:#383844;color:white;border:0;border-radius:9px;font-size:22px}
 .puzzle button.empty{background:#15151c}
 .bubble-area{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 .bubble-area button{height:48px;border-radius:50%;border:0;background:#4e83c7;color:white;font-weight:bold}
@@ -67,11 +68,17 @@ main{max-width:1000px;margin:auto;padding:15px}
 input{background:#101014;border:1px solid #555;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}
 .auth-box{max-width:380px;margin:auto;padding:20px;background:#202029;border:1px solid #665022;border-radius:17px}
 .auth-box h2{color:var(--gold)}
+#raceCanvas{width:100%;height: min(58vh,430px);display:block;border-radius:12px;background:#111;touch-action:none}
+.race-hud{display:flex;justify-content:space-between;color:var(--gold);font-weight:bold;margin:5px 0}
+.race-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.race-controls button{margin:0;min-height:55px;font-size:13px;touch-action:none}
+.race-start{width:100%}
+.race-help{font-size:12px;color:#aaa;line-height:1.6}
 @media(min-width:650px){.game-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="logo">পরানপুর</div>
  <div class="header-right">
@@ -87,7 +94,7 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
  </section>
  <h2 class="section-title">🎮 সব গেম</h2>
  <div class="game-grid" id="gameGrid"></div>
- <p class="note">সব গেম বিনোদনের জন্য। গেমের ফলাফল শুধু স্কোর হিসেবে দেখানো হয়। ভার্চুয়াল টাকা নগদে রূপান্তর, উত্তোলন বা বাজি হিসেবে ব্যবহার করা যাবে না।</p>
+ <p class="note">সব গেম বিনোদনের জন্য। ভার্চুয়াল টাকা নগদে রূপান্তর, উত্তোলন বা বাজি হিসেবে ব্যবহার করা যাবে না।</p>
 </main>
 
 <div class="bottom-nav">
@@ -98,7 +105,10 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
 
 <div class="modal" id="gameModal">
  <div class="modal-box">
-  <div class="modal-head"><h2 id="gameTitle">গেম</h2><button class="close" onclick="closeGame()">বন্ধ ✕</button></div>
+  <div class="modal-head">
+   <h2 id="gameTitle">গেম</h2>
+   <button class="close" onclick="closeGame()">বন্ধ ✕</button>
+  </div>
   <div class="game-content" id="gameContent"></div>
  </div>
 </div>
@@ -134,7 +144,7 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
 </div>
 
 <script>
-/* Firebase configuration: user's existing md-morshed-video project */
+/* Firebase configuration */
 const firebaseConfig={
  apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
  authDomain:"md-morshed-video.firebaseapp.com",
@@ -159,7 +169,8 @@ const games=[
  {id:6,name:"নাম্বার পাজল",icon:"🔢",desc:"সংখ্যাগুলো সাজান"},
  {id:7,name:"বাবল শুটার",icon:"🫧",desc:"বাবলগুলোতে ট্যাপ করুন"},
  {id:8,name:"টিক ট্যাক টো",icon:"⭕",desc:"কম্পিউটারের সঙ্গে খেলুন"},
- {id:9,name:"রানার চ্যালেঞ্জ",icon:"🏃",desc:"বাধা এড়িয়ে চলুন"}
+ {id:9,name:"রানার চ্যালেঞ্জ",icon:"🏃",desc:"বাধা এড়িয়ে চলুন"},
+ {id:10,name:"3D কার রেসিং",icon:"🏎️",desc:"3D রাস্তায় গাড়ি চালান"}
 ];
 
 let currentGame=null;
@@ -187,23 +198,26 @@ function openProfile(){
  document.getElementById("profileModal").classList.add("show");
 }
 function closeProfile(){document.getElementById("profileModal").classList.remove("show")}
+
 function closeGame(){
+ stopRace();
  document.getElementById("gameModal").classList.remove("show");
  currentGame=null;
 }
+
 function setAuthMode(mode){
  authMode=mode;
  document.getElementById("authName").style.display=mode==="register"?"block":"none";
  document.getElementById("authSubmit").textContent=mode==="register"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";
  document.getElementById("authMessage").textContent="";
 }
+
 async function submitAuth(){
  const name=document.getElementById("authName").value.trim();
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
  const message=document.getElementById("authMessage");
  const btn=document.getElementById("authSubmit");
-
  if(!email||password.length<6||(authMode==="register"&&!name)){
   message.textContent="সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return;
  }
@@ -269,18 +283,23 @@ auth.onAuthStateChanged(async user=>{
 });
 
 function openGame(id){
+ stopRace();
  currentGame=id;
  document.getElementById("gameTitle").textContent=games[id].name;
  document.getElementById("gameModal").classList.add("show");
  const c=document.getElementById("gameContent");
  c.innerHTML="";
- [cardGame,slotGame,diceGame,wheelGame,fruitGame,memoryGame,puzzleGame,bubbleGame,ticTacToe,runnerGame][id](c);
+ const handlers=[cardGame,slotGame,diceGame,wheelGame,fruitGame,memoryGame,puzzleGame,bubbleGame,ticTacToe,runnerGame,carRaceGame];
+ handlers[id](c);
 }
-function showResult(text){document.getElementById("gameResult").textContent=text}
+function showResult(text){
+ const el=document.getElementById("gameResult");
+ if(el)el.textContent=text;
+}
 
 /* ১. ১০ কার্ড */
 function cardGame(c){
- c.innerHTML=`<p>স্পিন চাপলে একবারে ১০টি কার্ড উঠবে।</p>
+ c.innerHTML=`<p>একবারে ১০টি কার্ড তুলুন।</p>
  <div class="cards" id="cards"></div><div class="result" id="gameResult">প্রস্তুত?</div>
  <button onclick="spinCards()">🎴 স্পিন করুন</button>`;
 }
@@ -305,8 +324,7 @@ function spinCards(){
 function slotGame(c){
  c.innerHTML=`<p>তিনটি চিহ্ন মিলিয়ে দেখুন।</p>
  <div class="slot" id="slot">7️⃣ 7️⃣ 7️⃣</div>
- <div class="result" id="gameResult">শুভকামনা!</div>
- <button onclick="spinSlot()">স্পিন</button>`;
+ <div class="result" id="gameResult">শুভকামনা!</div><button onclick="spinSlot()">স্পিন</button>`;
 }
 function spinSlot(){
  const n=["7️⃣","🍒","💎","⭐","🍀","🔔"];
@@ -336,15 +354,14 @@ function spinWheel(){
  const options=["🔴 লাল","🟡 হলুদ","🟢 সবুজ","🔵 নীল","🟣 বেগুনি","⭐ সোনালি"];
  const w=document.getElementById("wheel");
  w.style.transform="rotate(720deg)";
- setTimeout(()=>{w.style.transform="rotate(0deg)";showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)])},450);
+ setTimeout(()=>{if(document.getElementById("wheel")){w.style.transform="rotate(0deg)";showResult("নির্বাচিত: "+options[Math.floor(Math.random()*options.length)])}},450);
 }
 
 /* ৫. ফল মিলাও */
 function fruitGame(c){
  c.innerHTML=`<p>একই দুটি ফল খুঁজে বের করুন।</p>
  <div class="result" id="gameResult">দুটি ফল নির্বাচন করুন</div>
- <div class="memory-grid" id="fruitGrid"></div>
- <button onclick="openGame(4)">নতুন খেলা</button>`;
+ <div class="memory-grid" id="fruitGrid"></div><button onclick="openGame(4)">নতুন খেলা</button>`;
  const fruits=["🍎","🍌","🍇","🍒","🍉","🍍","🍓","🥝"];
  const arr=[...fruits,...fruits].sort(()=>Math.random()-.5);
  let first=null,lock=false,matched=0;
@@ -354,8 +371,13 @@ function fruitGame(c){
   if(lock||b.classList.contains("open"))return;
   b.textContent=arr[i];b.classList.add("open");
   if(!first){first=b;return}
-  if(first.textContent===b.textContent){matched+=2;first=null;if(matched===16)showResult("সব ফল মিলেছে!")}
-  else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700)}
+  if(first.textContent===b.textContent){
+   matched+=2;first=null;
+   if(matched===16)showResult("সব ফল মিলেছে!");
+  }else{
+   lock=true;const old=first;first=null;
+   setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700);
+  }
  });
 }
 
@@ -366,16 +388,20 @@ function memoryGame(c){
  let first=null,lock=false,matched=0;
  c.innerHTML=`<p>একই ছবির জোড়া খুঁজুন।</p>
  <div class="result" id="gameResult">জোড়া মিলান</div>
- <div class="memory-grid" id="memoryGrid"></div>
- <button onclick="openGame(5)">আবার খেলুন</button>`;
+ <div class="memory-grid" id="memoryGrid"></div><button onclick="openGame(5)">আবার খেলুন</button>`;
  const grid=document.getElementById("memoryGrid");
  grid.innerHTML=arr.map(()=>`<button class="memory-card">?</button>`).join("");
  grid.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
   if(lock||b.classList.contains("open"))return;
   b.textContent=arr[i];b.classList.add("open");
   if(!first){first=b;return}
-  if(first.textContent===b.textContent){matched+=2;first=null;showResult("মিলেছে! "+matched+"/16");if(matched===16)showResult("সব জোড়া মিলেছে!")}
-  else{lock=true;const old=first;first=null;setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700)}
+  if(first.textContent===b.textContent){
+   matched+=2;first=null;showResult("মিলেছে! "+matched+"/16");
+   if(matched===16)showResult("সব জোড়া মিলেছে!");
+  }else{
+   lock=true;const old=first;first=null;
+   setTimeout(()=>{old.textContent="?";b.textContent="?";old.classList.remove("open");b.classList.remove("open");lock=false},700);
+  }
  });
 }
 
@@ -417,7 +443,12 @@ function bubbleGame(c){
  for(let i=0;i<25;i++){
   const b=document.createElement("button");
   b.textContent=colors[Math.floor(Math.random()*colors.length)];
-  b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.textContent="💥";count++;showResult("স্কোর: "+count);if(count===25)showResult("সব বাবল পপ করেছেন!")};
+  b.onclick=()=>{
+   if(b.disabled)return;
+   b.disabled=true;b.textContent="💥";count++;
+   showResult("স্কোর: "+count);
+   if(count===25)showResult("সব বাবল পপ করেছেন!");
+  };
   area.appendChild(b);
  }
 }
@@ -453,6 +484,7 @@ function ticTacToe(c){
 }
 
 /* ১০. রানার চ্যালেঞ্জ */
+let runnerTimer=null;
 function runnerGame(c){
  c.innerHTML=`<p>জাম্প চাপুন এবং বাধা এড়ান।</p>
  <div class="result" id="gameResult">স্কোর: ০</div>
@@ -463,16 +495,279 @@ function runnerGame(c){
  const player=document.getElementById("runnerPlayer");
  const obstacle=document.getElementById("runnerObstacle");
  document.getElementById("jumpBtn").onclick=()=>{
-  if(jumping||!alive)return;jumping=true;player.style.bottom="90px";
+  if(jumping||!alive)return;
+  jumping=true;player.style.bottom="90px";
   setTimeout(()=>{player.style.bottom="15px";jumping=false},450);
  };
- const timer=setInterval(()=>{
-  if(!alive){clearInterval(timer);return}
+ clearInterval(runnerTimer);
+ runnerTimer=setInterval(()=>{
+  if(!alive){clearInterval(runnerTimer);return}
   pos+=8;if(pos>100)pos=-5;
   obstacle.style.right=pos+"%";
-  if(pos>20&&pos<38&&!jumping){alive=false;clearInterval(timer);showResult("গেম শেষ! স্কোর: "+score);return}
+  if(pos>20&&pos<38&&!jumping){
+   alive=false;clearInterval(runnerTimer);showResult("গেম শেষ! স্কোর: "+score);return;
+  }
   if(pos===-5){score++;showResult("স্কোর: "+score)}
  },100);
+}
+
+/* ১১. 3D কার রেসিং */
+let raceRenderer=null,raceScene=null,raceCamera=null,raceAnimation=null;
+let raceCar=null,raceRoadLines=[],raceTraffic=[],raceTrees=[];
+let raceRunning=false,raceScore=0,raceSpeed=0.55,raceLane=0;
+let raceKeys={left:false,right:false,gas:false,brake:false,nitro:false};
+let raceLastTime=0,raceSpawn=0,raceCanvas=null;
+
+function makeBox(w,h,d,color,x,y,z,scene){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color,roughness:.75})
+ );
+ mesh.position.set(x,y,z);
+ scene.add(mesh);
+ return mesh;
+}
+function makeCar(color,x,z,scene){
+ const group=new THREE.Group();
+ const body=makeBox(1.15,.42,2.0,color,0,.45,0,group);
+ const cabin=makeBox(.78,.48,.95,0x202a35,0,.86,-.12,group);
+ const front=makeBox(.92,.13,.18,0xffffff,0,.55,.95,group);
+ const wheelMat=new THREE.MeshStandardMaterial({color:0x111111});
+ for(const side of [-1,1]){
+  for(const zz of [-.65,.65]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.16,16),wheelMat);
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(side*.59,.23,zz);
+   group.add(wheel);
+  }
+ }
+ group.position.set(x,0,z);
+ scene.add(group);
+ return group;
+}
+function carRaceGame(c){
+ if(!window.THREE){
+  c.innerHTML="<p>3D লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>";
+  return;
+ }
+ c.innerHTML=`
+ <div class="race-hud"><span>🏁 স্কোর: <b id="raceScore">0</b></span><span>⚡ গতি: <b id="raceSpeed">0</b></span></div>
+ <canvas id="raceCanvas"></canvas>
+ <div class="result" id="gameResult">স্টার্ট চাপুন এবং গাড়ি চালান!</div>
+ <button class="race-start" id="raceStart" onclick="startRace()">▶ রেস শুরু করুন</button>
+ <div class="race-controls">
+  <button id="raceLeft">⬅ বাম</button>
+  <button id="raceRight">ডান ➡</button>
+  <button id="raceGas">🚀 গতি</button>
+  <button id="raceBrake">🛑 ব্রেক</button>
+ </div>
+ <button id="raceNitro" style="width:100%">⚡ নাইট্রো</button>
+ <p class="race-help">বাম–ডান দিয়ে গাড়ি ঘোরান। গতি দিয়ে সামনে যান। অন্য গাড়িতে ধাক্কা লাগলে রেস শেষ হবে। কম্পিউটারে Arrow key ব্যবহার করুন।</p>
+ `;
+ raceCanvas=document.getElementById("raceCanvas");
+ initRace3D();
+ bindRaceButton("raceLeft","left");
+ bindRaceButton("raceRight","right");
+ bindRaceButton("raceGas","gas");
+ bindRaceButton("raceBrake","brake");
+ bindRaceButton("raceNitro","nitro");
+}
+
+function bindRaceButton(id,key){
+ const el=document.getElementById(id);
+ const down=e=>{e.preventDefault();raceKeys[key]=true};
+ const up=e=>{e.preventDefault();raceKeys[key]=false};
+ el.addEventListener("pointerdown",down);
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,up));
+}
+
+function initRace3D(){
+ stopRace();
+ raceScene=new THREE.Scene();
+ raceScene.background=new THREE.Color(0x87ceeb);
+ raceScene.fog=new THREE.Fog(0x87ceeb,25,115);
+
+ raceCamera=new THREE.PerspectiveCamera(65,1,.1,250);
+ raceCamera.position.set(0,5.1,9);
+ raceCamera.lookAt(0,0,-8);
+
+ raceRenderer=new THREE.WebGLRenderer({canvas:raceCanvas,antialias:true});
+ raceRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+ raceRenderer.shadowMap.enabled=true;
+ raceRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+ const hemi=new THREE.HemisphereLight(0xffffff,0x557744,1.45);
+ raceScene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xffffff,1.3);
+ sun.position.set(-5,12,8);
+ sun.castShadow=true;
+ raceScene.add(sun);
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(150,250),
+  new THREE.MeshStandardMaterial({color:0x397d35})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.set(0,-.08,-65);
+ raceScene.add(ground);
+
+ makeBox(10,.12,180,0x303238,0,0,-75,raceScene);
+ for(const x of [-2.4,2.4]){
+  const rail=makeBox(.13,.16,180,0xffffff,x,.09,-75,raceScene);
+  rail.position.y=.09;
+ }
+ raceRoadLines=[];
+ for(let i=0;i<22;i++){
+  const line=makeBox(.12,.025,3,0xf5f5f5,0,.075,-i*7,raceScene);
+  raceRoadLines.push(line);
+ }
+ // রাস্তার পাশের গাছ
+ raceTrees=[];
+ for(let i=0;i<32;i++){
+  for(const side of [-1,1]){
+   const z=-i*6-5;
+   const trunk=makeBox(.25,1.2,.25,0x704522,side*(7+Math.random()*2),.6,z,raceScene);
+   const leaves=new THREE.Mesh(
+    new THREE.ConeGeometry(.9,2.1,7),
+    new THREE.MeshStandardMaterial({color:0x176b32})
+   );
+   leaves.position.set(trunk.position.x,2,z);
+   raceScene.add(leaves);
+   raceTrees.push({trunk,leaves});
+  }
+ }
+ raceCar=makeCar(0xd92727,0,3,raceScene);
+ raceTraffic=[];
+ resizeRace();
+ window.addEventListener("resize",resizeRace);
+ raceRunning=false;
+ raceScore=0;
+ raceLane=0;
+ raceSpeed=.55;
+ raceAnimation=requestAnimationFrame(raceLoop);
+}
+
+function resizeRace(){
+ if(!raceRenderer||!raceCanvas)return;
+ const w=raceCanvas.clientWidth||320;
+ const h=raceCanvas.clientHeight||300;
+ raceRenderer.setSize(w,h,false);
+ raceCamera.aspect=w/h;
+ raceCamera.updateProjectionMatrix();
+}
+
+function spawnTraffic(){
+ const lane=[-1.6,0,1.6][Math.floor(Math.random()*3)];
+ const colors=[0x1976d2,0xf5c451,0xffffff,0x31a36b,0x9b59b6];
+ const car=makeCar(colors[Math.floor(Math.random()*colors.length)],lane,-90,raceScene);
+ raceTraffic.push(car);
+}
+
+function raceLoop(time){
+ raceAnimation=requestAnimationFrame(raceLoop);
+ if(!raceRenderer||!raceScene)return;
+ const dt=Math.min((time-raceLastTime)/1000||.016,.05);
+ raceLastTime=time;
+
+ if(raceRunning){
+  let speed=raceSpeed;
+  if(raceKeys.gas)speed=1.05;
+  if(raceKeys.brake)speed=.25;
+  if(raceKeys.nitro)speed=1.55;
+  raceScore+=Math.round(speed*dt*12);
+  raceSpeed=speed;
+
+  if(raceKeys.left)raceLane-=dt*3.5;
+  if(raceKeys.right)raceLane+=dt*3.5;
+  raceLane=Math.max(-1.65,Math.min(1.65,raceLane));
+  raceCar.position.x+=(raceLane-raceCar.position.x)*Math.min(1,dt*8);
+  raceCar.rotation.z=(raceLane-raceCar.position.x)*-.12;
+
+  raceRoadLines.forEach(line=>{
+   line.position.z+=speed*24*dt;
+   if(line.position.z>8)line.position.z-=154;
+  });
+  raceTrees.forEach(tree=>{
+   tree.trunk.position.z+=speed*24*dt;
+   tree.leaves.position.z+=speed*24*dt;
+   if(tree.trunk.position.z>10){
+    tree.trunk.position.z-=192;
+    tree.leaves.position.z-=192;
+   }
+  });
+
+  raceSpawn+=dt;
+  if(raceSpawn>1.15){
+   spawnTraffic();
+   raceSpawn=0;
+  }
+  for(let i=raceTraffic.length-1;i>=0;i--){
+   const car=raceTraffic[i];
+   car.position.z+=speed*25*dt;
+   if(car.position.z>10){
+    raceScene.remove(car);
+    raceTraffic.splice(i,1);
+    continue;
+   }
+   const dx=Math.abs(car.position.x-raceCar.position.x);
+   const dz=Math.abs(car.position.z-raceCar.position.z);
+   if(dx<1.0&&dz<1.8){
+    endRace();
+    break;
+   }
+  }
+  document.getElementById("raceScore").textContent=raceScore;
+  document.getElementById("raceSpeed").textContent=Math.round(speed*100);
+  raceCamera.position.x+=(raceCar.position.x*.45-raceCamera.position.x)*dt*2;
+ }
+ if(raceRenderer&&raceScene)raceRenderer.render(raceScene,raceCamera);
+}
+
+function startRace(){
+ if(!raceRenderer)return;
+ raceTraffic.forEach(car=>raceScene.remove(car));
+ raceTraffic=[];
+ raceRunning=true;
+ raceScore=0;
+ raceLane=0;
+ raceCar.position.set(0,0,3);
+ raceSpawn=0;
+ raceLastTime=performance.now();
+ document.getElementById("gameResult").textContent="রেস চলছে! সাবধানে চালান!";
+ document.getElementById("raceStart").textContent="↻ আবার শুরু";
+}
+
+function endRace(){
+ raceRunning=false;
+ document.getElementById("gameResult").textContent="🏁 গেম শেষ! আপনার স্কোর: "+raceScore;
+}
+
+function stopRace(){
+ raceRunning=false;
+ raceKeys={left:false,right:false,gas:false,brake:false,nitro:false};
+ if(raceAnimation)cancelAnimationFrame(raceAnimation);
+ raceAnimation=null;
+ if(raceRenderer){
+  raceRenderer.dispose();
+  raceRenderer=null;
+ }
+ if(raceScene){
+  raceScene.traverse(obj=>{
+   if(obj.geometry)obj.geometry.dispose();
+   if(obj.material){
+    if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());
+    else obj.material.dispose();
+   }
+  });
+  raceScene=null;
+ }
+ raceCamera=null;
+ raceCar=null;
+ raceTraffic=[];
+ raceRoadLines=[];
+ raceTrees=[];
+ raceCanvas=null;
+ window.removeEventListener("resize",resizeRace);
 }
 
 /* শুরু */
