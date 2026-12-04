@@ -1,94 +1,683 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#100d08">
-<title>পরানপুর — 3D Games</title>
+<title>পরানপুর — Games</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <style>
-:root{--bg:#100d08;--panel:#1d1810;--panel2:#282014;--gold:#f7c85b;--gold2:#b77b20;--muted:#b8aa91;--line:#60471d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#33230d 0,#100d08 55%);color:#fff;font-family:Arial,"Noto Sans Bengali",sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:#15110bf2;border-bottom:1px solid var(--line);padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;backdrop-filter:blur(10px)}
-.logo{font-size:22px;font-weight:900;color:var(--gold);text-shadow:0 0 15px #d18b27}.header-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.balance{background:#30230e;border:1px solid #8b6423;padding:8px 10px;border-radius:20px;color:var(--gold);font-size:12px}
-.btn,.small-btn,.close{border:1px solid #795a24;border-radius:10px;padding:9px 12px;font-weight:bold}.btn{background:linear-gradient(135deg,#ffe28b,#d99525);color:#241704;box-shadow:0 3px 0 #855614}.small-btn,.close{background:#302719;color:#f4d58e}.btn:active,.small-btn:active{transform:translateY(1px)}
-main{max-width:1050px;margin:auto;padding:14px}.hero{border:1px solid #8a6428;border-radius:20px;padding:20px;background:linear-gradient(120deg,#5a3a0d,#21190e 58%,#17130d);box-shadow:inset 0 0 30px #c28a2420,0 12px 30px #0007;margin-bottom:17px}.hero h1{margin:0;color:var(--gold);font-size:27px}.hero p,.note{color:var(--muted);font-size:13px;line-height:1.7}.hero-tag{display:inline-block;color:#241704;background:linear-gradient(90deg,#ffe79d,#c58a28);padding:5px 10px;border-radius:20px;font-weight:bold;font-size:11px;margin-bottom:9px}
-.section-title{font-size:19px;color:#f7d98e;margin:18px 0 12px}.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.game-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#302516,#19150f 70%);border:1px solid #6b4e20;border-radius:16px;padding:13px;min-height:160px;box-shadow:0 7px 18px #0005}.game-card:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#f5c45112,transparent 55%);pointer-events:none}.game-icon{font-size:36px;filter:drop-shadow(0 4px 7px #000)}.game-card h3{font-size:15px;color:#ffe3a1;margin:7px 0}.game-card p{font-size:12px;color:#b9aa90;margin:0}.play-btn{width:100%;margin-top:11px;background:linear-gradient(100deg,#ffe18a,#c8871d);color:#241704;border:0;padding:10px;border-radius:10px;font-weight:900}
-.bottom-nav{position:sticky;bottom:0;background:#17120cf5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px;z-index:4}.bottom-nav button{background:none;border:0;color:#d6bd87}.bottom-nav span{display:block;font-size:20px}
-.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:8px}.modal.show{display:flex}.modal-box{width:100%;max-width:720px;max-height:96vh;overflow:auto;background:linear-gradient(145deg,#282014,#17130e);border:1px solid #8a6428;border-radius:18px;padding:12px;box-shadow:0 15px 60px #000}.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #55401d;padding-bottom:10px}.modal-head h2{font-size:19px;color:var(--gold);margin:0}.game-content{text-align:center;padding:10px 2px}.result{font-size:17px;color:var(--gold);min-height:30px;margin:10px}.stage{width:100%;height:min(43vh,360px);min-height:240px;display:block;border-radius:13px;background:#111827;touch-action:manipulation;border:1px solid #6d5123}.game-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.game-actions button{min-width:90px;background:linear-gradient(100deg,#ffe18a,#c8871d);color:#241704;border:0;padding:10px 12px;border-radius:9px;font-weight:bold}.help{font-size:12px;color:#c2b396;line-height:1.6}.auth-box{max-width:390px;margin:auto;padding:18px;background:#211a10;border:1px solid #80602a;border-radius:16px}.auth-box h2{color:var(--gold)}input,select{background:#100d08;border:1px solid #66512f;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}.payment-card{background:#2b2114;border:1px solid #80602a;border-radius:12px;padding:12px;margin:10px 0;text-align:left}.payment-number{display:flex;justify-content:space-between;gap:8px;background:#100d08;padding:10px;border-radius:8px}.payment-number button{background:#f5c451;border:0;border-radius:7px;padding:7px}.label{display:block;text-align:left;font-size:13px;color:#e6d6b5;margin-top:8px}
-@media(min-width:650px){.game-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:390px){.logo{font-size:18px}.balance{font-size:11px;padding:7px}.header-right{gap:4px}.small-btn,.btn{padding:8px}}
+:root{--bg:#100d08;--panel:#21190f;--gold:#f7c85b;--gold2:#bd8124;--text:#fff3d5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#38250d,#100d08 65%);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#17120df2;border-bottom:1px solid #74531f;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;color:var(--gold)}
+.header-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.balance{border:1px solid #98702d;border-radius:20px;padding:8px;color:var(--gold);font-size:12px}
+.btn,.small{border:0;border-radius:9px;padding:10px 13px;font-weight:bold}
+.btn{background:linear-gradient(120deg,#ffe89c,#c88920);color:#211604}
+.small{background:#382a17;color:#ffe2a0;border:1px solid #74531f}
+main{max-width:950px;margin:auto;padding:14px}
+.hero{padding:22px;border:1px solid #9a702d;border-radius:18px;background:linear-gradient(120deg,#60400e,#21180d 70%);margin-bottom:18px}
+.hero h1{color:var(--gold);margin:6px 0;font-size:27px}
+.hero p,.note{color:#c9b995;font-size:13px;line-height:1.7}
+.section-title{color:var(--gold);font-size:20px;margin:20px 0 12px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game-card{background:linear-gradient(145deg,#382a18,#1b150e);border:1px solid #755522;border-radius:15px;padding:14px;min-height:150px}
+.game-icon{font-size:35px}
+.game-card h3{margin:7px 0;color:#ffe4a6;font-size:16px}
+.game-card p{font-size:12px;color:#c9b995}
+.play{width:100%;border:0;border-radius:9px;padding:10px;background:linear-gradient(120deg,#ffe89c,#c88920);font-weight:bold;color:#211604}
+.bottom{position:sticky;bottom:0;background:#17120df5;border-top:1px solid #74531f;display:flex;justify-content:space-around;padding:10px;z-index:4}
+.bottom button{background:none;border:0;color:#f5d99b}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:9px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:650px;max-height:95vh;overflow:auto;background:#21190f;border:1px solid #9a702d;border-radius:16px;padding:14px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #63491f;padding-bottom:10px}
+.modal-head h2{color:var(--gold);font-size:19px;margin:5px}
+.close{background:#382a17;color:#ffe2a0;border:1px solid #74531f;padding:8px 12px;border-radius:8px}
+.game-content{text-align:center;padding:12px 2px}
+.result{color:var(--gold);font-size:18px;min-height:32px;margin:12px}
+.game-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.game-actions button{border:0;border-radius:9px;padding:11px 14px;background:linear-gradient(120deg,#ffe89c,#c88920);color:#211604;font-weight:bold}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #755522;border-radius:9px;background:#100d08;color:white}
+.auth-box{max-width:390px;margin:auto;padding:16px}
+.auth-box h2{color:var(--gold)}
+.label{display:block;text-align:left;color:#e8d5ac;font-size:13px;margin-top:8px}
+.payment-card{background:#302315;border:1px solid #755522;border-radius:12px;padding:12px;margin:10px 0;text-align:left}
+.number{display:flex;justify-content:space-between;align-items:center;background:#100d08;padding:9px;border-radius:8px;gap:8px}
+.number button{border:0;border-radius:6px;padding:7px;background:var(--gold)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:350px;margin:15px auto}
+.tile{aspect-ratio:1;border:1px solid #9b742e;border-radius:8px;background:#3b2b17;font-size:25px;display:grid;place-items:center;cursor:pointer}
+.tile.selected{outline:3px solid #fff0a0}
+.wheel{width:min(75vw,280px);height:min(75vw,280px);border-radius:50%;margin:15px auto;background:conic-gradient(#e44 0 45deg,#f5c451 45deg 90deg,#3996dd 90deg 135deg,#5bba78 135deg 180deg,#a77de0 180deg 225deg,#e44 225deg 270deg,#f5c451 270deg 315deg,#3996dd 315deg);border:8px solid #f7d47c;transition:transform 3s cubic-bezier(.1,.7,.2,1);position:relative}
+.wheel:after{content:"▼";position:absolute;top:-17px;left:calc(50% - 12px);color:white;font-size:24px}
+.cards{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px}
+.playing-card{background:#fff;color:#17120d;border-radius:9px;padding:15px 10px;min-width:52px;font-size:23px;font-weight:bold}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:330px;margin:15px auto}
+.track div{aspect-ratio:1;background:#382a17;border:1px solid #8d682b;border-radius:7px;display:grid;place-items:center}
+@media(min-width:650px){.game-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
+
 <body>
-<header><div class="logo">✦ পরানপুর</div><div class="header-right"><div class="balance">৳ <span id="balance">0</span> ভার্চুয়াল টাকা</div><button class="btn" onclick="openPayment()">৳ যোগ</button><button class="small-btn" onclick="toggleSound()" id="soundBtn">🔊</button><button class="small-btn" onclick="logout()">লগআউট</button></div></header>
+<header>
+  <div class="logo">✦ পরানপুর</div>
+  <div class="header-right">
+    <div class="balance">৳ <span id="balance">0</span> ভার্চুয়াল টাকা</div>
+    <button class="btn" onclick="openPayment()">৳ যোগ</button>
+    <button class="small" onclick="openProfile()">প্রোফাইল</button>
+    <button class="small" onclick="logout()">লগআউট</button>
+  </div>
+</header>
+
 <main id="home">
-<section class="hero"><span class="hero-tag">PORANPUR 3D ARCADE</span><h1>গেমস জোন</h1><p>সোনালি থিমে ১১টি মজার গেম খেলুন। প্রতিটি গেম বিনোদনের জন্য তৈরি।</p></section>
-<h2 class="section-title">🎮 সব গেম</h2><div class="game-grid" id="gameGrid"></div>
-<p class="note">ভার্চুয়াল টাকা শুধুমাত্র বিনোদনের জন্য। এটি নগদে রূপান্তর, উত্তোলন, পুরস্কার বা বাজির কাজে ব্যবহার করা যাবে না।</p>
+  <section class="hero">
+    <div>✦ PORANPUR ARCADE</div>
+    <h1>গেমস জোন</h1>
+    <p>স্বাগতম! আপনার পছন্দের গেম বেছে খেলুন। সব গেম শুধুমাত্র বিনোদনের জন্য।</p>
+  </section>
+
+  <h2 class="section-title">🎮 সব গেম</h2>
+  <div class="game-grid" id="gameGrid"></div>
+
+  <p class="note">
+    ভার্চুয়াল টাকা শুধুমাত্র বিনোদনের জন্য। এটি নগদে রূপান্তর, উত্তোলন,
+    নগদ পুরস্কার বা বাজির কাজে ব্যবহার করা যাবে না।
+  </p>
 </main>
-<div class="bottom-nav"><button onclick="showHome()"><span>🏠</span>হোম</button><button onclick="openProfile()"><span>👤</span>প্রোফাইল</button><button onclick="showHome()"><span>🎮</span>গেমস</button></div>
-<div class="modal" id="gameModal"><div class="modal-box"><div class="modal-head"><h2 id="gameTitle">গেম</h2><button class="close" onclick="closeGame()">বন্ধ ✕</button></div><div class="game-content" id="gameContent"></div></div></div>
-<div class="modal" id="profileModal"><div class="modal-box"><div class="modal-head"><h2>আমার প্রোফাইল</h2><button class="close" onclick="closeProfile()">✕</button></div><div class="game-content"><h3 id="profileName">ব্যবহারকারী</h3><p id="profileEmail"></p><p>ভার্চুয়াল টাকা: ৳<span id="profileBalance">0</span></p><p class="note">এটি নগদে উত্তোলনযোগ্য নয়।</p></div></div></div>
-<div class="modal" id="paymentModal"><div class="modal-box"><div class="modal-head"><h2>ওয়ালেট টপ-আপ</h2><button class="close" onclick="closePayment()">বন্ধ ✕</button></div><div class="game-content"><p class="note">পেমেন্টের আগে প্রাপকের তথ্য নিজে যাচাই করুন। যাচাই না হওয়া পর্যন্ত ব্যালেন্স যোগ হবে না।</p><div class="payment-card"><h3 style="color:#ef8aa8">বিকাশ</h3><div class="payment-number"><b>01302582736</b><button onclick="copyPaymentNumber('01302582736')">কপি</button></div></div><div class="payment-card"><h3 style="color:#f5c451">নগদ</h3><div class="payment-number"><b>01950512523</b><button onclick="copyPaymentNumber('01950512523')">কপি</button></div></div><label class="label">পেমেন্ট মাধ্যম</label><select id="paymentMethod"><option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option></select><label class="label">পরিমাণ (টাকা)</label><input id="paymentAmount" type="number" min="1" max="100000" placeholder="যেমন ১০০"><label class="label">Transaction ID</label><input id="paymentTrx" maxlength="80" placeholder="আপনার TrxID"><button class="btn" id="paymentSubmit" onclick="submitPaymentRequest()">রিকোয়েস্ট জমা দিন</button><p id="paymentMessage" class="note"></p></div></div></div>
-<div class="modal show" id="authModal"><div class="modal-box"><div class="auth-box"><h2>পরানপুর অ্যাকাউন্ট</h2><div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="setAuthMode('register')">নতুন অ্যাকাউন্ট</button><button class="btn" style="flex:1" onclick="setAuthMode('login')">লগইন</button></div><input id="authName" placeholder="আপনার নাম"><input id="authEmail" type="email" placeholder="ইমেইল"><input id="authPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button class="btn" id="authSubmit" style="width:100%" onclick="submitAuth()">অ্যাকাউন্ট তৈরি করুন</button><p id="authMessage" class="note"></p></div></div></div>
+
+<nav class="bottom">
+  <button onclick="showHome()">🏠<br>হোম</button>
+  <button onclick="openProfile()">👤<br>প্রোফাইল</button>
+  <button onclick="showHome()">🎮<br>গেমস</button>
+</nav>
+
+<!-- Game modal -->
+<div class="modal" id="gameModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="gameTitle">গেম</h2>
+      <button class="close" onclick="closeGame()">বন্ধ ✕</button>
+    </div>
+    <div class="game-content" id="gameContent"></div>
+  </div>
+</div>
+
+<!-- Profile modal -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>আমার প্রোফাইল</h2>
+      <button class="close" onclick="closeProfile()">✕</button>
+    </div>
+    <div class="game-content">
+      <h3 id="profileName">ব্যবহারকারী</h3>
+      <p id="profileEmail"></p>
+      <p>ভার্চুয়াল টাকা: ৳<span id="profileBalance">0</span></p>
+      <p class="note">এই ব্যালেন্স নগদে উত্তোলনযোগ্য নয়।</p>
+    </div>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div class="modal" id="paymentModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>পেমেন্ট রিকোয়েস্ট</h2>
+      <button class="close" onclick="closePayment()">বন্ধ ✕</button>
+    </div>
+    <div class="game-content">
+      <p class="note">পেমেন্ট করার আগে প্রাপকের নম্বর নিজে যাচাই করুন। অ্যাডমিন যাচাই না করা পর্যন্ত ব্যালেন্স যোগ হবে না।</p>
+
+      <div class="payment-card">
+        <h3 style="color:#ef91b0">বিকাশ</h3>
+        <div class="number"><b>01302582736</b><button onclick="copyNumber('01302582736')">কপি</button></div>
+      </div>
+
+      <div class="payment-card">
+        <h3 style="color:#f5c451">নগদ</h3>
+        <div class="number"><b>01950512523</b><button onclick="copyNumber('01950512523')">কপি</button></div>
+      </div>
+
+      <label class="label">পেমেন্ট মাধ্যম</label>
+      <select id="paymentMethod">
+        <option value="bKash">বিকাশ</option>
+        <option value="Nagad">নগদ</option>
+      </select>
+
+      <label class="label">পরিমাণ</label>
+      <input id="paymentAmount" type="number" min="1" max="100000" placeholder="পরিমাণ লিখুন">
+
+      <label class="label">Transaction ID</label>
+      <input id="paymentTrx" maxlength="80" placeholder="TrxID লিখুন">
+
+      <button class="btn" id="paymentSubmit" onclick="submitPaymentRequest()">রিকোয়েস্ট জমা দিন</button>
+      <p class="note" id="paymentMessage"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Auth modal -->
+<div class="modal show" id="authModal">
+  <div class="modal-box">
+    <div class="auth-box">
+      <h2>পরানপুর অ্যাকাউন্ট</h2>
+      <div class="game-actions">
+        <button onclick="setAuthMode('register')">নতুন অ্যাকাউন্ট</button>
+        <button onclick="setAuthMode('login')">লগইন</button>
+      </div>
+      <input id="authName" placeholder="আপনার নাম">
+      <input id="authEmail" type="email" placeholder="ইমেইল">
+      <input id="authPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <button class="btn" id="authSubmit" style="width:100%" onclick="submitAuth()">অ্যাকাউন্ট তৈরি করুন</button>
+      <p class="note" id="authMessage"></p>
+    </div>
+  </div>
+</div>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",authDomain:"md-morshed-video.firebaseapp.com",projectId:"md-morshed-video",storageBucket:"md-morshed-video.firebasestorage.app",messagingSenderId:"580588752961",appId:"1:580588752961:web:636ed6279a3c17c51536c0",measurementId:"G-17K5918DKT"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-const games=[["১০ কার্ড স্পিন","🃏","কার্ড বেছে নিন"],["লাকি ৭৭৭","🎰","রিল ঘুরিয়ে ফল দেখুন"],["ডাইস চ্যালেঞ্জ","🎲","পাশা ঘোরান"],["লাকি হুইল","🎡","চাকা ঘুরিয়ে রং বাছুন"],["ফল মিলাও","🍒","একই ফল খুঁজুন"],["মেমোরি কার্ড","🧠","জোড়া মিলিয়ে নিন"],["নাম্বার পাজল","🔢","টাইল সাজান"],["বাবল শুটার","🫧","বাবল লক্ষ্য করে ট্যাপ করুন"],["টিক ট্যাক টো","⭕","কম্পিউটারের বিরুদ্ধে খেলুন"],["রানার চ্যালেঞ্জ","🏃","বাধা এড়িয়ে চলুন"],["3D কার রেসিং","🏎️","গাড়ি চালিয়ে বাধা এড়ান"]];
-let currentUser=null,playerName="অতিথি",virtualBalance=0,authMode="register",renderer=null,scene=null,camera=null,anim=0,objects=[],activeId=-1,soundOn=true,audioCtx=null,gameState={},resizeHandler=null;
-const $=id=>document.getElementById(id);
-function renderGames(){$("gameGrid").innerHTML=games.map((g,i)=>`<div class="game-card"><div class="game-icon">${g[1]}</div><h3>${g[0]}</h3><p>${g[2]}</p><button class="play-btn" onclick="openGame(${i})">খেলুন ▶</button></div>`).join("")}
-function updateBalance(){$("balance").textContent=virtualBalance;$("profileBalance").textContent=virtualBalance}
-function showHome(){$("home").scrollIntoView({behavior:"smooth"})}
-function openProfile(){$("profileName").textContent=playerName;$("profileEmail").textContent=currentUser?.email||"";$("profileModal").classList.add("show")}
-function closeProfile(){$("profileModal").classList.remove("show")}
-function setAuthMode(m){authMode=m;$("authName").style.display=m==="register"?"block":"none";$("authSubmit").textContent=m==="register"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন";$("authMessage").textContent=""}
-async function submitAuth(){let name=$("authName").value.trim(),email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||password.length<6||(authMode==="register"&&!name))return $("authMessage").textContent="সঠিক তথ্য দিন।";$("authSubmit").disabled=true;try{if(authMode==="register"){let r=await auth.createUserWithEmailAndPassword(email,password);await r.user.updateProfile({displayName:name});await db.collection("users").doc(r.user.uid).set({uid:r.user.uid,name,email,virtualBalance:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}else{await auth.signInWithEmailAndPassword(email,password)}$("authMessage").textContent="লগইন সফল হয়েছে"}catch(e){$("authMessage").textContent=e.message}finally{$("authSubmit").disabled=false}}
-auth.onAuthStateChanged(async u=>{currentUser=u;if(!u){playerName="অতিথি";virtualBalance=0;updateBalance();$("authModal").classList.add("show");setAuthMode("register");return}
-  // লগইন সফল হলে Firestore profile read ব্যর্থ হলেও হোম স্ক্রিন খুলবে।
-  playerName=u.displayName||u.email||"ব্যবহারকারী";virtualBalance=0;
-  $("authModal").classList.remove("show");updateBalance();
-  try{let d=await db.collection("users").doc(u.uid).get();if(d.exists){let v=d.data();playerName=v.name||playerName;virtualBalance=Number(v.virtualBalance||0)}else{await db.collection("users").doc(u.uid).set({uid:u.uid,name:playerName,email:u.email||"",virtualBalance:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(e){console.warn("Profile read:",e.message)}
+// Firebase configuration — আপনার বর্তমান Firebase project
+const firebaseConfig = {
+  apiKey: "AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+  authDomain: "md-morshed-video.firebaseapp.com",
+  projectId: "md-morshed-video",
+  storageBucket: "md-morshed-video.firebasestorage.app",
+  messagingSenderId: "580588752961",
+  appId: "1:580588752961:web:636ed6279a3c17c51536c0",
+  measurementId: "G-17K5918DKT"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const $ = id => document.getElementById(id);
+
+const games = [
+  ["লাকি স্লট","🎰","তিনটি চিহ্ন মিলিয়ে দেখুন"],
+  ["ব্ল্যাকজ্যাক ২১","🃏","কার্ড নিয়ে ২১-এর কাছাকাছি যান"],
+  ["লাকি হুইল","🎡","চাকা ঘুরিয়ে রং দেখুন"],
+  ["জুয়েল ম্যাচ","💎","একই রঙের রত্ন পাশাপাশি আনুন"],
+  ["লুডু ডাইস","🎲","ছক্কা ফেলে নিজের ঘুঁটি এগিয়ে নিন"]
+];
+
+let currentUser = null;
+let playerName = "ব্যবহারকারী";
+let virtualBalance = 0;
+let authMode = "register";
+let activeGame = -1;
+let matchBoard = [];
+let selectedTile = -1;
+let wheelRotation = 0;
+let blackjack = {};
+
+function renderGames(){
+  $("gameGrid").innerHTML = games.map((g,i)=>`
+    <div class="game-card">
+      <div class="game-icon">${g[1]}</div>
+      <h3>${g[0]}</h3>
+      <p>${g[2]}</p>
+      <button class="play" onclick="openGame(${i})">খেলুন ▶</button>
+    </div>
+  `).join("");
+}
+
+function updateBalance(){
+  $("balance").textContent = virtualBalance;
+  $("profileBalance").textContent = virtualBalance;
+}
+
+function showHome(){
+  $("home").scrollIntoView({behavior:"smooth"});
+}
+
+function setAuthMode(mode){
+  authMode = mode;
+  $("authName").style.display = mode === "register" ? "block" : "none";
+  $("authSubmit").textContent = mode === "register" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
+  $("authMessage").textContent = "";
+}
+
+async function submitAuth(){
+  const name = $("authName").value.trim();
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
+  if(!email || password.length < 6 || (authMode === "register" && !name)){
+    $("authMessage").textContent = "সঠিক তথ্য দিন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    return;
+  }
+
+  $("authSubmit").disabled = true;
+
+  try{
+    if(authMode === "register"){
+      const result = await auth.createUserWithEmailAndPassword(email,password);
+      await result.user.updateProfile({displayName:name});
+
+      await db.collection("users").doc(result.user.uid).set({
+        uid: result.user.uid,
+        name,
+        email,
+        virtualBalance: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }else{
+      await auth.signInWithEmailAndPassword(email,password);
+    }
+  }catch(error){
+    $("authMessage").textContent = error.message;
+  }finally{
+    $("authSubmit").disabled = false;
+  }
+}
+
+auth.onAuthStateChanged(async user=>{
+  currentUser = user;
+
+  if(!user){
+    playerName = "অতিথি";
+    virtualBalance = 0;
+    updateBalance();
+    $("authModal").classList.add("show");
+    setAuthMode("register");
+    return;
+  }
+
+  playerName = user.displayName || user.email || "ব্যবহারকারী";
+  virtualBalance = 0;
+
+  // লগইন সফল হলে প্রোফাইল লোডের আগেই অ্যাকাউন্ট উইন্ডো বন্ধ
+  $("authModal").classList.remove("show");
+  updateBalance();
+
+  try{
+    const ref = db.collection("users").doc(user.uid);
+    const doc = await ref.get();
+
+    if(doc.exists){
+      const data = doc.data();
+      playerName = data.name || playerName;
+      virtualBalance = Number(data.virtualBalance || 0);
+    }else{
+      await ref.set({
+        uid:user.uid,
+        name:playerName,
+        email:user.email || "",
+        virtualBalance:0,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+    }
+  }catch(error){
+    console.warn("Profile load error:",error);
+  }
+
   updateBalance();
 });
-async function logout(){await auth.signOut()}
-function openPayment(){if(!currentUser)return alert("প্রথমে লগইন করুন");$("paymentModal").classList.add("show");$("paymentMessage").textContent=""}
-function closePayment(){$("paymentModal").classList.remove("show")}
-async function copyPaymentNumber(n){try{await navigator.clipboard.writeText(n);alert("কপি হয়েছে")}catch(e){prompt("কপি করুন",n)}}
-async function submitPaymentRequest(){if(!currentUser)return alert("প্রথমে লগইন করুন");let method=$("paymentMethod").value,amount=Number($("paymentAmount").value),trxId=$("paymentTrx").value.trim();if(!Number.isInteger(amount)||amount<1||amount>100000||trxId.length<4)return $("paymentMessage").textContent="সঠিক পরিমাণ ও TrxID দিন";$("paymentSubmit").disabled=true;try{await db.collection("paymentRequests").add({uid:currentUser.uid,email:currentUser.email||"",name:playerName,method,accountNumber:method==="bKash"?"01302582736":"01950512523",amount,trxId,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("paymentMessage").textContent="রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন যাচাই করবেন।";$("paymentAmount").value="";$("paymentTrx").value=""}catch(e){$("paymentMessage").textContent=e.message}finally{$("paymentSubmit").disabled=false}}
-function audio(){if(!soundOn)return null;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
-function beep(freq=440,dur=.12,type="sine",vol=.06){let a=audio();if(!a)return;let o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur)}
-function sound(k){if(!soundOn)return;let seq={click:[520],spin:[300,450,650,850],dice:[180,260,340,440],win:[523,659,784],pop:[700],engine:[90,120],jump:[500,700]}[k]||[440];seq.forEach((f,i)=>setTimeout(()=>beep(f,.1,k==="engine"?"sawtooth":"sine"),i*75))}
-function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)sound("win")}
-function cleanup3D(){if(anim)cancelAnimationFrame(anim);anim=0;if(resizeHandler)window.removeEventListener("resize",resizeHandler);resizeHandler=null;if(renderer){renderer.dispose();renderer=null}if(scene){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});scene=null}camera=null;objects=[]}
-function mat(color,metal=.15){return new THREE.MeshStandardMaterial({color,roughness:.38,metalness:metal})}
-function add(mesh,x,y,z){mesh.position.set(x,y,z);scene.add(mesh);objects.push(mesh);return mesh}
-function cube(w,h,d,color,x,y,z){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color)),x,y,z)}
-function ball(r,color,x,y,z){return add(new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color)),x,y,z)}
-function init3D(id){cleanup3D();scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,18,48);camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,5.3,12);camera.lookAt(0,0,0);renderer=new THREE.WebGLRenderer({canvas:$("stage"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));scene.add(new THREE.HemisphereLight(0xffffff,0x47321a,1.7));let light=new THREE.DirectionalLight(0xffe0a0,1.7);light.position.set(-5,10,8);scene.add(light);cube(13,.25,10,0x342719,0,-2.1,0);buildScene(id);resizeHandler=()=>{if(!renderer||!camera)return;let c=$("stage");renderer.setSize(c.clientWidth,c.clientHeight,false);camera.aspect=c.clientWidth/c.clientHeight;camera.updateProjectionMatrix()};resizeHandler();window.addEventListener("resize",resizeHandler);let t=0;function loop(){anim=requestAnimationFrame(loop);t+=.02;objects.forEach((o,i)=>{if(o.userData.spin)o.rotation.y+=.025;if(o.userData.float)o.position.y=o.userData.base+Math.sin(t*2+i)*.12;if(o.userData.move&&gameState.running){o.position.z+=.18;if(o.position.z>5)o.position.z=-22}});renderer.render(scene,camera)}loop();$("stage").addEventListener("pointerdown",stageTap)}
-function buildScene(id){let c=[0xf5c451,0xd94b55,0x42a5f5,0x57c785,0xa78bfa,0xffffff];if(id===0||id===5||id===6||id===8){let n=id===0?10:id===8?9:8;for(let i=0;i<n;i++){let x=(i%5-2)*2,z=(Math.floor(i/5)-.5)*2.5,o=cube(1.35,.2,1.7,c[i%6],x,0,z);o.userData.float=true;o.userData.base=0;cube(1.1,.12,1.4,0xe8dfc9,x,.18,z)}}
-else if(id===1){for(let i=0;i<3;i++){let m=add(new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.48,36),mat(0xd6a23d)),(i-1)*2,0,0);m.rotation.z=Math.PI/2;m.userData.spin=true}}
-else if(id===2){let d=cube(2,2,2,0xf2f2ee,0,.3,0);d.userData.dice=true;for(let i=0;i<6;i++)ball(.13,0x171717,Math.cos(i)*.45,.3+Math.sin(i)*.45,1.02)}
-else if(id===3){let tor=add(new THREE.Mesh(new THREE.TorusGeometry(3,.22,16,80),mat(0xf5c451)),0,0,0);tor.userData.spin=true;for(let i=0;i<8;i++){let a=i*Math.PI/4;ball(.45,c[i%6],Math.cos(a)*2.4,Math.sin(a)*2.4,0)}}
-else if(id===4||id===7){for(let i=0;i<18;i++){let o=ball(.5,c[i%6],(i%6-2.5)*1.45,(Math.floor(i/6)-1)*1.45,0);o.userData.float=true;o.userData.base=o.position.y}}
-else if(id===9){for(let i=0;i<8;i++){let o=cube(.8,1.5,.8,c[i%6],(i%3-1)*2,0,-i*2);o.userData.move=true}gameState.runner=ball(.48,0x38d878,0,0,3)}
-else if(id===10){cube(8,.15,40,0x343840,0,-.9,-8);for(let z=-25;z<5;z+=3){let o=cube(.12,.04,1.2,0xffffff,0,-.8,z);o.userData.move=true}gameState.car=cube(1.3,.65,2,0xd92727,0,-.1,3);cube(.85,.5,.9,0x18354c,0,.45,3);for(let i=0;i<3;i++){let tr=cube(1.1,.6,1.7,c[i+1],(i-1)*2,-.1,-12-i*5);tr.userData.move=true}}}
-function result(s){$("gameResult").textContent=s}
-function stageTap(e){if(activeId<0)return;let id=activeId; sound("click");if(id===10){let r=$("stage").getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5;gameState.car.position.x=Math.max(-2.7,Math.min(2.7,x*7));return}if(id===9){gameState.runner.position.y=1.5;setTimeout(()=>{if(gameState.runner)gameState.runner.position.y=0},350);result("জাম্প! বাধা এড়ান");return}if(id===2){let d=objects.find(o=>o.userData.dice);d.rotation.x+=Math.PI/2;d.rotation.z+=Math.PI/2;result("পাশার ফল: "+(1+Math.floor(Math.random()*6)));sound("dice");return}if(id===1){let a=["7️⃣ 7️⃣ 7️⃣","🍒 💎 ⭐","🍀 🍀 🍀","🔔 7️⃣ 🍒"];result(a[Math.floor(Math.random()*a.length)]+" — স্পিন শেষ");sound("spin");return}if(id===3){result("চাকার ফল: "+["সোনালি","লাল","নীল","সবুজ","বেগুনি"][Math.floor(Math.random()*5)]);sound("spin");return}if(id===0){let cards=["A","K","Q","J","10","9"];result("আপনার কার্ড: "+cards[Math.floor(Math.random()*cards.length)]);return}if(id===4||id===7){let list=objects.filter(o=>o.geometry&&o.geometry.type==="SphereGeometry"&&o.visible);if(list.length){let o=list[Math.floor(Math.random()*list.length)];o.visible=false}gameState.score=(gameState.score||0)+1;result("স্কোর: "+gameState.score);sound("pop");return}if(id===5){let n=Math.floor(Math.random()*8)+1;result("কার্ড #"+n+" উল্টেছে — একই ছবি খুঁজুন");return}if(id===6){result("টাইল সরানো হয়েছে! আরও ট্যাপ করে সাজান");return}if(id===8){gameState.turn=(gameState.turn||0)+1;result(gameState.turn%2?"আপনার চাল: X":"কম্পিউটারের চাল: O");return}}
-function openGame(id){activeId=id;gameState={score:0,turn:0,running:false};$("gameTitle").textContent=games[id][0];$("gameModal").classList.add("show");let extra=id===10?'<button onclick="moveCar(-1)">⬅ বাম</button><button onclick="moveCar(1)">ডান ➡</button>':'';if(id===9)extra='<button onclick="jumpRunner()">⬆ জাম্প</button>';if(id===8)extra='<button onclick="resetCurrentGame()">নতুন বোর্ড</button>';if(id===5)extra='<button onclick="memoryPick()">কার্ড বাছুন</button>';if(id===6)extra='<button onclick="shuffleTile()">টাইল সরান</button>';if(id===4)extra='<button onclick="resetFruit()">আবার শুরু</button>';if(id===7)extra='<button onclick="resetBubbles()">আবার বাবল</button>';$("gameContent").innerHTML=`<p class="help">${games[id][2]} — 3D দৃশ্যে ট্যাপ করুন অথবা নিচের কন্ট্রোল ব্যবহার করুন।</p><canvas id="stage" class="stage"></canvas><div class="result" id="gameResult">শুরু করতে বাটনে চাপ দিন</div><div class="game-actions"><button onclick="gameAction()">▶ শুরু / খেলুন</button><button onclick="resetCurrentGame()">↻ নতুন করে</button>${extra}</div><p class="help">শুধু বিনোদনের জন্য। কোনো নগদ পুরস্কার বা উত্তোলন নেই।</p>`;if(!window.THREE){result("Three.js লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।");return}init3D(id);sound("click")}
-function gameAction(){if(activeId===10){gameState.running=true;result("রেস চলছে! বাম/ডান দিকে ট্যাপ করে গাড়ি চালান");return}stageTap({clientX:$("stage").getBoundingClientRect().left+$("stage").clientWidth/2,clientY:$("stage").getBoundingClientRect().top+$("stage").clientHeight/2})}
-function moveCar(d){if(gameState.car){gameState.car.position.x=Math.max(-2.7,Math.min(2.7,gameState.car.position.x+d*1.1));sound("engine")}}
-function jumpRunner(){if(gameState.runner){gameState.runner.position.y=1.5;setTimeout(()=>{if(gameState.runner)gameState.runner.position.y=0},350)}sound("jump");result("জাম্প!")}
-function memoryPick(){result("কার্ড বাছুন: "+["🍒","⭐","💎","🔔","🍀"][Math.floor(Math.random()*5)])}
-function shuffleTile(){result("নাম্বার টাইল নতুন অবস্থানে সরানো হয়েছে")}
-function resetFruit(){gameState.score=0;result("ফল নতুন করে সাজানো হয়েছে")}
-function resetBubbles(){objects.filter(o=>o.geometry&&o.geometry.type==="SphereGeometry").forEach(o=>o.visible=true);gameState.score=0;result("নতুন বাবল তৈরি হয়েছে")}
-function resetCurrentGame(){if(activeId>=0)openGame(activeId)}
-function closeGame(){$("gameModal").classList.remove("show");cleanup3D();activeId=-1}
-renderGames();updateBalance();setAuthMode("register");
+
+async function logout(){
+  try{
+    await auth.signOut();
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+function openProfile(){
+  $("profileName").textContent = playerName;
+  $("profileEmail").textContent = currentUser?.email || "";
+  $("profileModal").classList.add("show");
+}
+function closeProfile(){
+  $("profileModal").classList.remove("show");
+}
+
+function openPayment(){
+  if(!currentUser){
+    alert("প্রথমে লগইন করুন");
+    return;
+  }
+  $("paymentModal").classList.add("show");
+  $("paymentMessage").textContent = "";
+}
+function closePayment(){
+  $("paymentModal").classList.remove("show");
+}
+
+async function copyNumber(number){
+  try{
+    await navigator.clipboard.writeText(number);
+    alert("নম্বর কপি হয়েছে");
+  }catch(e){
+    prompt("নম্বর কপি করুন",number);
+  }
+}
+
+async function submitPaymentRequest(){
+  if(!currentUser){
+    alert("প্রথমে লগইন করুন");
+    return;
+  }
+
+  const method = $("paymentMethod").value;
+  const amount = Number($("paymentAmount").value);
+  const trxId = $("paymentTrx").value.trim();
+
+  if(!Number.isInteger(amount) || amount < 1 || amount > 100000 || trxId.length < 4){
+    $("paymentMessage").textContent = "সঠিক পরিমাণ ও Transaction ID দিন।";
+    return;
+  }
+
+  $("paymentSubmit").disabled = true;
+
+  try{
+    await db.collection("paymentRequests").add({
+      uid:currentUser.uid,
+      email:currentUser.email || "",
+      name:playerName,
+      method,
+      accountNumber:method === "bKash" ? "01302582736" : "01950512523",
+      amount,
+      trxId,
+      status:"pending",
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    $("paymentMessage").textContent = "রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন যাচাই করবেন।";
+    $("paymentAmount").value = "";
+    $("paymentTrx").value = "";
+  }catch(error){
+    $("paymentMessage").textContent = error.message;
+  }finally{
+    $("paymentSubmit").disabled = false;
+  }
+}
+
+// ---------------- GAME SYSTEM ----------------
+
+function openGame(id){
+  activeGame = id;
+  $("gameTitle").textContent = games[id][0];
+  $("gameModal").classList.add("show");
+
+  if(id === 0) renderSlot();
+  if(id === 1) startBlackjack();
+  if(id === 2) renderWheel();
+  if(id === 3) startMatch3();
+  if(id === 4) startLudo();
+}
+
+function closeGame(){
+  $("gameModal").classList.remove("show");
+  activeGame = -1;
+}
+
+// SLOT GAME
+function renderSlot(){
+  $("gameContent").innerHTML = `
+    <p class="note">স্পিন করুন এবং তিনটি চিহ্ন দেখুন। এখানে কোনো টাকা বাজি ধরা হয় না।</p>
+    <div class="cards">
+      <div class="playing-card" id="slot1">❔</div>
+      <div class="playing-card" id="slot2">❔</div>
+      <div class="playing-card" id="slot3">❔</div>
+    </div>
+    <div class="result" id="slotResult">স্পিন করতে চাপ দিন</div>
+    <div class="game-actions">
+      <button onclick="spinSlot()">🎰 স্পিন</button>
+    </div>
+  `;
+}
+
+function spinSlot(){
+  const symbols = ["🍒","🍋","⭐","💎","🔔","🍀","7️⃣"];
+  const result = Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);
+
+  $("slot1").textContent = result[0];
+  $("slot2").textContent = result[1];
+  $("slot3").textContent = result[2];
+
+  $("slotResult").textContent =
+    result.every(x=>x===result[0]) ? "দারুণ! তিনটি চিহ্ন মিলে গেছে!" :
+    result[0]===result[1] || result[1]===result[2] ? "দুটি চিহ্ন মিলেছে!" :
+    "আবার চেষ্টা করুন!";
+}
+
+// BLACKJACK GAME
+function drawCard(){
+  const values = [2,3,4,5,6,7,8,9,10,10,10,10,11];
+  const value = values[Math.floor(Math.random()*values.length)];
+  const suits = ["♠","♥","♦","♣"];
+  return {value,suit:suits[Math.floor(Math.random()*4)]};
+}
+
+function cardTotal(cards){
+  let total = cards.reduce((sum,c)=>sum+c.value,0);
+  let aces = cards.filter(c=>c.value===11).length;
+  while(total>21 && aces>0){
+    total -= 10;
+    aces--;
+  }
+  return total;
+}
+
+function startBlackjack(){
+  blackjack = {player:[drawCard(),drawCard()],dealer:[drawCard()],finished:false};
+  renderBlackjack();
+}
+
+function renderBlackjack(){
+  const p = blackjack.player;
+  const d = blackjack.dealer;
+  const dealerCards = blackjack.finished ? d : [d[0]];
+
+  $("gameContent").innerHTML = `
+    <p class="note">২১-এর কাছাকাছি যান, কিন্তু ২১ অতিক্রম করবেন না।</p>
+    <h3>ডিলার</h3>
+    <div class="cards">${dealerCards.map(c=>`<div class="playing-card">${c.value}${c.suit}</div>`).join("")}</div>
+    <p>ডিলারের পয়েন্ট: ${blackjack.finished ? cardTotal(d) : "?"}</p>
+    <h3>আপনার কার্ড</h3>
+    <div class="cards">${p.map(c=>`<div class="playing-card">${c.value}${c.suit}</div>`).join("")}</div>
+    <p>আপনার পয়েন্ট: ${cardTotal(p)}</p>
+    <div class="result" id="bjResult">${blackjack.message || "কার্ড নিন অথবা থামুন"}</div>
+    <div class="game-actions">
+      <button onclick="hitBlackjack()" ${blackjack.finished?"disabled":""}>আরেক কার্ড</button>
+      <button onclick="standBlackjack()" ${blackjack.finished?"disabled":""}>থামুন</button>
+      <button onclick="startBlackjack()">নতুন খেলা</button>
+    </div>
+  `;
+}
+
+function finishBlackjack(){
+  while(cardTotal(blackjack.dealer)<17){
+    blackjack.dealer.push(drawCard());
+  }
+
+  const p = cardTotal(blackjack.player);
+  const d = cardTotal(blackjack.dealer);
+
+  blackjack.finished = true;
+
+  if(p>21) blackjack.message = "আপনার পয়েন্ট ২১ ছাড়িয়েছে।";
+  else if(d>21 || p>d) blackjack.message = "আপনি জিতেছেন!";
+  else if(p===d) blackjack.message = "ড্র হয়েছে!";
+  else blackjack.message = "ডিলার জিতেছে।";
+
+  renderBlackjack();
+}
+
+function hitBlackjack(){
+  if(blackjack.finished) return;
+  blackjack.player.push(drawCard());
+
+  if(cardTotal(blackjack.player)>=21){
+    finishBlackjack();
+  }else{
+    renderBlackjack();
+  }
+}
+
+function standBlackjack(){
+  if(!blackjack.finished) finishBlackjack();
+}
+
+// LUCKY WHEEL
+function renderWheel(){
+  wheelRotation = 0;
+  $("gameContent").innerHTML = `
+    <p class="note">চাকা ঘোরান এবং কোন রং আসে দেখুন।</p>
+    <div class="wheel" id="wheel"></div>
+    <div class="result" id="wheelResult">চাকা প্রস্তুত</div>
+    <div class="game-actions">
+      <button onclick="spinWheel()">চাকা ঘোরান</button>
+    </div>
+  `;
+}
+
+function spinWheel(){
+  const wheel = $("wheel");
+  if(!wheel) return;
+
+  const colors = ["লাল","সোনালি","নীল","সবুজ","বেগুনি"];
+  const result = colors[Math.floor(Math.random()*colors.length)];
+
+  wheelRotation += 1440 + Math.floor(Math.random()*360);
+  wheel.style.transform = `rotate(${wheelRotation}deg)`;
+
+  $("wheelResult").textContent = "ফলাফল: " + result;
+}
+
+// MATCH 3 GAME
+const jewels = ["🔴","🟡","🟢","🔵","🟣","💎"];
+
+function startMatch3(){
+  matchBoard = Array.from({length:36},()=>Math.floor(Math.random()*jewels.length));
+  selectedTile = -1;
+  renderMatch3();
+}
+
+function renderMatch3(){
+  $("gameContent").innerHTML = `
+    <p class="note">একটি রত্নে চাপ দিন, তারপর পাশের রত্নে চাপ দিয়ে অদলবদল করুন।</p>
+    <div class="board" id="matchBoard">
+      ${matchBoard.map((v,i)=>`
+        <div class="tile ${selectedTile===i?"selected":""}" onclick="pickTile(${i})">${jewels[v]}</div>
+      `).join("")}
+    </div>
+    <div class="result" id="matchResult">পাশাপাশি দুটি রত্ন বেছে নিন</div>
+    <div class="game-actions">
+      <button onclick="startMatch3()">নতুন বোর্ড</button>
+    </div>
+  `;
+}
+
+function pickTile(index){
+  if(selectedTile===-1){
+    selectedTile = index;
+    renderMatch3();
+    return;
+  }
+
+  const a = selectedTile;
+  const b = index;
+  const adjacent = Math.abs(a-b)===1 || Math.abs(a-b)===6;
+
+  if(!adjacent){
+    selectedTile = index;
+    renderMatch3();
+    return;
+  }
+
+  [matchBoard[a],matchBoard[b]] = [matchBoard[b],matchBoard[a]];
+  selectedTile = -1;
+
+  const matches = findMatches();
+
+  if(matches.length){
+    matches.forEach(i=>matchBoard[i]=Math.floor(Math.random()*jewels.length));
+    renderMatch3();
+    $("matchResult").textContent = matches.length + "টি রত্ন মিলেছে!";
+  }else{
+    [matchBoard[a],matchBoard[b]] = [matchBoard[b],matchBoard[a]];
+    renderMatch3();
+    $("matchResult").textContent = "মিল হয়নি। অন্য চাল চেষ্টা করুন।";
+  }
+}
+
+function findMatches(){
+  const found = new Set();
+
+  // Horizontal matches
+  for(let row=0;row<6;row++){
+    for(let col=0;col<4;col++){
+      const i=row*6+col;
+      if(matchBoard[i]===matchBoard[i+1] &&
+         matchBoard[i]===matchBoard[i+2]){
+        found.add(i);found.add(i+1);found.add(i+2);
+      }
+    }
+  }
+
+  // Vertical matches
+  for(let col=0;col<6;col++){
+    for(let row=0;row<4;row++){
+      const i=row*6+col;
+      if(matchBoard[i]===matchBoard[i+6] &&
+         matchBoard[i]===matchBoard[i+12]){
+        found.add(i);found.add(i+6);found.add(i+12);
+      }
+    }
+  }
+
+  return [...found];
+}
+
+// LUDO STYLE DICE RACE
+let ludoPosition = 0;
+
+function startLudo(){
+  ludoPosition = 0;
+  renderLudo();
+}
+
+function renderLudo(){
+  $("gameContent").innerHTML = `
+    <p class="note">ছক্কা ফেলুন এবং ঘুঁটি ২০ ঘর এগিয়ে নিন। এটি একক খেলোয়াড়ের সহজ ডাইস গেম।</p>
+    <div class="track">
+      ${Array.from({length:24},(_,i)=>`
+        <div>${i===ludoPosition?"🔴":i===23?"🏁":i+1}</div>
+      `).join("")}
+    </div>
+    <div class="result" id="ludoResult">আপনার ঘুঁটি: ${ludoPosition}/20</div>
+    <div class="game-actions">
+      <button onclick="rollLudo()">🎲 ছক্কা ফেলুন</button>
+      <button onclick="startLudo()">নতুন খেলা</button>
+    </div>
+  `;
+}
+
+function rollLudo(){
+  const dice = 1 + Math.floor(Math.random()*6);
+  ludoPosition = Math.min(23,ludoPosition+dice);
+  renderLudo();
+
+  if(ludoPosition>=23){
+    $("ludoResult").textContent = "অভিনন্দন! আপনি শেষ ঘরে পৌঁছেছেন!";
+  }else{
+    $("ludoResult").textContent = `ছক্কায় ${dice} উঠেছে। ঘুঁটির অবস্থান: ${ludoPosition}/23`;
+  }
+}
+
+renderGames();
+updateBalance();
+setAuthMode("register");
 </script>
 </body>
 </html>
