@@ -68,7 +68,7 @@ main{max-width:1000px;margin:auto;padding:15px}
 input{background:#101014;border:1px solid #555;color:white;padding:12px;border-radius:9px;width:100%;margin:7px 0}
 .auth-box{max-width:380px;margin:auto;padding:20px;background:#202029;border:1px solid #665022;border-radius:17px}
 .auth-box h2{color:var(--gold)}
-#raceCanvas{width:100%;height: min(58vh,430px);display:block;border-radius:12px;background:#111;touch-action:none}
+#raceCanvas{width:100%;height:min(58vh,430px);min-height:280px;display:block;border-radius:12px;background:#111;touch-action:none}
 .race-hud{display:flex;justify-content:space-between;color:var(--gold);font-weight:bold;margin:5px 0}
 .race-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
 .race-controls button{margin:0;min-height:55px;font-size:13px;touch-action:none}
@@ -144,7 +144,6 @@ input{background:#101014;border:1px solid #555;color:white;padding:12px;border-r
 </div>
 
 <script>
-/* Firebase configuration */
 const firebaseConfig={
  apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
  authDomain:"md-morshed-video.firebaseapp.com",
@@ -201,6 +200,7 @@ function closeProfile(){document.getElementById("profileModal").classList.remove
 
 function closeGame(){
  stopRace();
+ clearInterval(runnerTimer);
  document.getElementById("gameModal").classList.remove("show");
  currentGame=null;
 }
@@ -284,6 +284,7 @@ auth.onAuthStateChanged(async user=>{
 
 function openGame(id){
  stopRace();
+ clearInterval(runnerTimer);
  currentGame=id;
  document.getElementById("gameTitle").textContent=games[id].name;
  document.getElementById("gameModal").classList.add("show");
@@ -462,7 +463,7 @@ function ticTacToe(c){
  const grid=document.getElementById("ttt");
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function winner(){
-  for(const [a,b,d] of lines)if(board[a]&&board[a]===board[b]&&board[b]===board[d])return board[a];
+  for(const [a,b,d] of lines)if(board[a]&&board[a]===board[b]&&board[a]===board[d])return board[a];
   return board.every(Boolean)?"draw":null;
  }
  function draw(){
@@ -514,7 +515,7 @@ function runnerGame(c){
 /* ১১. 3D কার রেসিং */
 let raceRenderer=null,raceScene=null,raceCamera=null,raceAnimation=null;
 let raceCar=null,raceRoadLines=[],raceTraffic=[],raceTrees=[];
-let raceRunning=false,raceScore=0,raceSpeed=0.55,raceLane=0;
+let raceRunning=false,raceScore=0,raceSpeed=.55,raceLane=0;
 let raceKeys={left:false,right:false,gas:false,brake:false,nitro:false};
 let raceLastTime=0,raceSpawn=0,raceCanvas=null;
 
@@ -529,9 +530,9 @@ function makeBox(w,h,d,color,x,y,z,scene){
 }
 function makeCar(color,x,z,scene){
  const group=new THREE.Group();
- const body=makeBox(1.15,.42,2.0,color,0,.45,0,group);
- const cabin=makeBox(.78,.48,.95,0x202a35,0,.86,-.12,group);
- const front=makeBox(.92,.13,.18,0xffffff,0,.55,.95,group);
+ makeBox(1.15,.42,2.0,color,0,.45,0,group);
+ makeBox(.78,.48,.95,0x202a35,0,.86,-.12,group);
+ makeBox(.92,.13,.18,0xffffff,0,.55,.95,group);
  const wheelMat=new THREE.MeshStandardMaterial({color:0x111111});
  for(const side of [-1,1]){
   for(const zz of [-.65,.65]){
@@ -546,6 +547,7 @@ function makeCar(color,x,z,scene){
  return group;
 }
 function carRaceGame(c){
+ stopRace();
  if(!window.THREE){
   c.innerHTML="<p>3D লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>";
   return;
@@ -565,16 +567,22 @@ function carRaceGame(c){
  <p class="race-help">বাম–ডান দিয়ে গাড়ি ঘোরান। গতি দিয়ে সামনে যান। অন্য গাড়িতে ধাক্কা লাগলে রেস শেষ হবে। কম্পিউটারে Arrow key ব্যবহার করুন।</p>
  `;
  raceCanvas=document.getElementById("raceCanvas");
- initRace3D();
- bindRaceButton("raceLeft","left");
- bindRaceButton("raceRight","right");
- bindRaceButton("raceGas","gas");
- bindRaceButton("raceBrake","brake");
- bindRaceButton("raceNitro","nitro");
+ try{
+  initRace3D();
+  bindRaceButton("raceLeft","left");
+  bindRaceButton("raceRight","right");
+  bindRaceButton("raceGas","gas");
+  bindRaceButton("raceBrake","brake");
+  bindRaceButton("raceNitro","nitro");
+ }catch(error){
+  c.innerHTML="<p>3D গেম চালু করা যায়নি: "+error.message+"</p>";
+  stopRace();
+ }
 }
 
 function bindRaceButton(id,key){
  const el=document.getElementById(id);
+ if(!el)return;
  const down=e=>{e.preventDefault();raceKeys[key]=true};
  const up=e=>{e.preventDefault();raceKeys[key]=false};
  el.addEventListener("pointerdown",down);
@@ -582,7 +590,8 @@ function bindRaceButton(id,key){
 }
 
 function initRace3D(){
- stopRace();
+ /* এখানে stopRace() রাখা যাবে না।
+    এটি raceCanvas মুছে ফেলত এবং 3D রেন্ডার বন্ধ করত। */
  raceScene=new THREE.Scene();
  raceScene.background=new THREE.Color(0x87ceeb);
  raceScene.fog=new THREE.Fog(0x87ceeb,25,115);
@@ -613,15 +622,14 @@ function initRace3D(){
 
  makeBox(10,.12,180,0x303238,0,0,-75,raceScene);
  for(const x of [-2.4,2.4]){
-  const rail=makeBox(.13,.16,180,0xffffff,x,.09,-75,raceScene);
-  rail.position.y=.09;
+  makeBox(.13,.16,180,0xffffff,x,.09,-75,raceScene);
  }
  raceRoadLines=[];
  for(let i=0;i<22;i++){
   const line=makeBox(.12,.025,3,0xf5f5f5,0,.075,-i*7,raceScene);
   raceRoadLines.push(line);
  }
- // রাস্তার পাশের গাছ
+
  raceTrees=[];
  for(let i=0;i<32;i++){
   for(const side of [-1,1]){
@@ -644,6 +652,8 @@ function initRace3D(){
  raceScore=0;
  raceLane=0;
  raceSpeed=.55;
+ raceLastTime=0;
+ raceSpawn=0;
  raceAnimation=requestAnimationFrame(raceLoop);
 }
 
@@ -716,15 +726,17 @@ function raceLoop(time){
     break;
    }
   }
-  document.getElementById("raceScore").textContent=raceScore;
-  document.getElementById("raceSpeed").textContent=Math.round(speed*100);
+  const scoreEl=document.getElementById("raceScore");
+  const speedEl=document.getElementById("raceSpeed");
+  if(scoreEl)scoreEl.textContent=raceScore;
+  if(speedEl)speedEl.textContent=Math.round(speed*100);
   raceCamera.position.x+=(raceCar.position.x*.45-raceCamera.position.x)*dt*2;
  }
  if(raceRenderer&&raceScene)raceRenderer.render(raceScene,raceCamera);
 }
 
 function startRace(){
- if(!raceRenderer)return;
+ if(!raceRenderer||!raceCar)return;
  raceTraffic.forEach(car=>raceScene.remove(car));
  raceTraffic=[];
  raceRunning=true;
