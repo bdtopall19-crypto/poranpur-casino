@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -9,7 +10,7 @@
 body{margin:0;padding:16px;background:#101014;color:white;font-family:Arial}
 main{max-width:900px;margin:auto}
 h1,h2{color:#e9bd58}
-.card{background:#20202a;padding:20px;margin:15px 0;border-radius:14px}
+.card{background:#20202a;padding:18px;margin:15px 0;border-radius:14px}
 input,textarea{width:100%;padding:13px;margin:8px 0;background:#30303b;color:white;border:1px solid #555;border-radius:8px}
 textarea{min-height:70px}
 button{padding:11px 15px;margin:5px;border:0;border-radius:8px;background:#e9bd58;font-weight:bold;cursor:pointer}
@@ -19,13 +20,13 @@ button:disabled{opacity:.5}
 .gray{background:#555;color:white}
 .hidden{display:none}
 .item{background:#30303b;padding:15px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
-#message{white-space:pre-wrap;color:#ffca65}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{white-space:pre-wrap;color:#ffca65}
 .status{color:#e9bd58}
 </style>
 </head>
 <body>
 <main>
-
 <h1>পরানপুর Admin Panel</h1>
 
 <div id="loginBox" class="card">
@@ -33,16 +34,16 @@ button:disabled{opacity:.5}
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">LOGIN</button>
-<p id="message"></p>
+<p id="message" class="msg"></p>
 </div>
 
 <div id="dashboard" class="hidden">
-
 <div class="card">
 <h2>Admin Dashboard</h2>
 <p>Admin: <span id="adminEmail"></span></p>
 <button id="refreshBtn">সব Refresh</button>
 <button id="logoutBtn" class="reject">Logout</button>
+<p id="serverMessage" class="msg"></p>
 </div>
 
 <div class="card">
@@ -53,25 +54,20 @@ button:disabled{opacity:.5}
 
 <div class="card">
 <h2>🎮 Game Management</h2>
-
 <h3 id="formTitle">নতুন গেম যোগ করুন</h3>
-
 <input id="gameName" placeholder="গেমের নাম">
 <input id="gameIcon" placeholder="গেমের আইকন (যেমন 🎮)">
 <textarea id="gameDescription" placeholder="গেমের বিবরণ"></textarea>
 <input id="gameUrl" placeholder="গেমের URL (https://...)">
-
 <button id="saveGameBtn">গেম যোগ করুন</button>
 <button id="cancelEditBtn" class="gray hidden">Edit বাতিল</button>
-
-<p id="gameMessage"></p>
+<p id="gameMessage" class="msg"></p>
 </div>
 
 <div class="card">
 <h2>📋 সব গেম</h2>
 <div id="games">Loading...</div>
 </div>
-
 </div>
 </main>
 
@@ -100,353 +96,347 @@ const $=id=>document.getElementById(id);
 
 let editingGameId=null;
 
-function msg(t){
-$("message").textContent=t;
-}
-
-function gameMsg(t){
-$("gameMessage").textContent=t;
-}
+function msg(t){$("message").textContent=t}
+function gameMsg(t){$("gameMessage").textContent=t}
 
 async function api(url,options={}){
-const user=auth.currentUser;
-if(!user)throw Error("Admin Login প্রয়োজন");
+ const user=auth.currentUser;
+ if(!user)throw Error("Admin Login প্রয়োজন");
 
-const token=await user.getIdToken(true);
+ const token=await user.getIdToken();
 
-const response=await fetch(url,{
-...options,
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+token,
-...(options.headers||{})
-}
-});
+ let response;
+ try{
+  response=await fetch(url,{
+   ...options,
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token,
+    ...(options.headers||{})
+   }
+  });
+ }catch(e){
+  throw Error("Render সার্ভারের সঙ্গে সংযোগ হচ্ছে না।");
+ }
 
-const data=await response.json().catch(()=>({}));
+ const data=await response.json().catch(()=>null);
 
-if(!response.ok){
-throw Error(data.error||"Server Error");
-}
-
-return data;
+ if(!response.ok){
+  throw Error(data?.error||("Server Error: "+response.status));
+ }
+ if(!data)throw Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");
+ return data;
 }
 
 // LOGIN
 $("loginBtn").onclick=async()=>{
-const email=$("email").value.trim();
-const password=$("password").value;
+ const email=$("email").value.trim();
+ const password=$("password").value;
 
-if(!email||!password){
-msg("Email এবং Password লিখুন");
-return;
-}
+ if(!email||!password){
+  msg("Email এবং Password লিখুন");
+  return;
+ }
 
-$("loginBtn").disabled=true;
-msg("Login হচ্ছে...");
+ $("loginBtn").disabled=true;
+ msg("Login হচ্ছে...");
 
-try{
-await signInWithEmailAndPassword(auth,email,password);
-msg("");
-}catch(e){
-msg("Login Error: "+e.message);
-}finally{
-$("loginBtn").disabled=false;
-}
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  msg("");
+ }catch(e){
+  msg("Login Error: "+e.message);
+ }finally{
+  $("loginBtn").disabled=false;
+ }
 };
 
 $("password").addEventListener("keydown",e=>{
-if(e.key==="Enter")$("loginBtn").click();
+ if(e.key==="Enter")$("loginBtn").click();
 });
 
 // AUTH
 onAuthStateChanged(auth,async user=>{
-if(!user){
-$("loginBox").classList.remove("hidden");
-$("dashboard").classList.add("hidden");
-return;
-}
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  return;
+ }
 
-if((user.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-msg("Admin অনুমতি নেই");
-await signOut(auth);
-return;
-}
+ if((user.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+  msg("এই Email-এর Admin অনুমতি নেই।");
+  await signOut(auth);
+  return;
+ }
 
-$("loginBox").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-$("adminEmail").textContent=user.email;
+ $("loginBox").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("adminEmail").textContent=user.email;
 
-await refreshAll();
+ await refreshAll();
 });
 
 // REFRESH
 async function refreshAll(){
-await Promise.all([
-loadRequests(),
-loadGames()
-]);
+ $("refreshBtn").disabled=true;
+ $("serverMessage").textContent="ডেটা লোড হচ্ছে...";
+
+ const results=await Promise.allSettled([
+  loadRequests(),
+  loadGames()
+ ]);
+
+ const errors=results
+  .filter(x=>x.status==="rejected")
+  .map(x=>x.reason.message);
+
+ $("serverMessage").textContent=errors.length
+  ?errors.join("\n")
+  :"সার্ভার সংযোগ সফল।";
+
+ $("refreshBtn").disabled=false;
 }
 
 // PAYMENT REQUESTS
 async function loadRequests(){
-$("requests").textContent="Loading...";
-$("refreshBtn").disabled=true;
+ $("requests").textContent="Payment Request লোড হচ্ছে...";
+ $("pendingCount").textContent="...";
 
-try{
-const data=await api("/api/admin/requests");
-const list=data.requests||[];
+ try{
+  const data=await api("/api/admin/requests");
+  const list=data.requests||[];
 
-$("pendingCount").textContent=list.length;
-$("requests").innerHTML="";
+  $("pendingCount").textContent=list.length;
+  $("requests").innerHTML="";
 
-if(!list.length){
-$("requests").textContent="কোনো Pending Request নেই";
-return;
+  if(!list.length){
+   $("requests").textContent=
+    "কোনো Pending Request নেই। গেম থেকে Payment Request Firestore-এ সেভ হচ্ছে কি না পরীক্ষা করুন।";
+   return;
+  }
+
+  list.forEach(r=>{
+   const box=document.createElement("div");
+   box.className="item";
+
+   const title=document.createElement("h3");
+   title.textContent="Payment Request";
+
+   const details=document.createElement("pre");
+   details.textContent=
+    "Request ID: "+r.id+
+    "\nUser UID: "+(r.uid||r.userId||"N/A")+
+    "\nAmount: ৳"+(r.amount??"N/A")+
+    "\nMethod: "+(r.method||"N/A")+
+    "\nTransaction ID: "+(r.trxId||r.transactionId||"N/A")+
+    "\nStatus: "+(r.status||"N/A");
+
+   const approve=document.createElement("button");
+   approve.textContent="APPROVE";
+
+   const reject=document.createElement("button");
+   reject.textContent="REJECT";
+   reject.className="reject";
+
+   approve.onclick=()=>process(r.id,"approve",approve,reject);
+   reject.onclick=()=>process(r.id,"reject",approve,reject);
+
+   box.append(title,details,approve,reject);
+   $("requests").appendChild(box);
+  });
+ }catch(e){
+  $("pendingCount").textContent="!";
+  $("requests").textContent="Request Error: "+e.message;
+  throw e;
+ }
 }
 
-list.forEach(r=>{
-const box=document.createElement("div");
-box.className="item";
-
-const title=document.createElement("h3");
-title.textContent="Payment Request";
-
-const details=document.createElement("pre");
-details.textContent=
-"Request ID: "+r.id+
-"\nUser UID: "+(r.uid||r.userId||"N/A")+
-"\nAmount: ৳"+(r.amount??"N/A")+
-"\nMethod: "+(r.method||"N/A")+
-"\nTransaction ID: "+(r.trxId||r.transactionId||"N/A")+
-"\nStatus: "+r.status;
-
-const approve=document.createElement("button");
-approve.textContent="APPROVE";
-
-const reject=document.createElement("button");
-reject.textContent="REJECT";
-reject.className="reject";
-
-approve.onclick=()=>process(r.id,"approve",approve,reject);
-reject.onclick=()=>process(r.id,"reject",approve,reject);
-
-box.append(title,details,approve,reject);
-$("requests").appendChild(box);
-});
-
-}catch(e){
-$("requests").textContent="Error: "+e.message;
-}finally{
-$("refreshBtn").disabled=false;
-}
-}
-
+// APPROVE / REJECT
 async function process(id,action,a,b){
-const approval=action==="approve";
+ const approval=action==="approve";
 
-if(!confirm(approval?
-"পেমেন্ট Approve করে Wallet-এ ভার্চুয়াল টাকা যোগ করবেন?":
-"Payment Reject করবেন?"))return;
+ if(!confirm(approval?
+  "পেমেন্ট যাচাই করেছেন? Approve করলে ভার্চুয়াল টাকা যোগ হবে।":
+  "এই Payment Request Reject করবেন?"))return;
 
-a.disabled=true;
-b.disabled=true;
+ a.disabled=true;
+ b.disabled=true;
 
-try{
-const result=await api(
-"/api/admin/requests/"+encodeURIComponent(id)+"/"+action,
-{method:"POST"}
-);
+ try{
+  const result=await api(
+   "/api/admin/requests/"+encodeURIComponent(id)+"/"+action,
+   {method:"POST"}
+  );
 
-alert(result.message||"সফল হয়েছে");
-await loadRequests();
-
-}catch(e){
-alert("সমস্যা: "+e.message);
-a.disabled=false;
-b.disabled=false;
-}
+  alert(result.message||"সফল হয়েছে");
+  await loadRequests();
+ }catch(e){
+  alert("সমস্যা: "+e.message);
+  a.disabled=false;
+  b.disabled=false;
+ }
 }
 
 // GAME FORM RESET
 function resetGameForm(){
-editingGameId=null;
-$("gameName").value="";
-$("gameIcon").value="";
-$("gameDescription").value="";
-$("gameUrl").value="";
-$("formTitle").textContent="নতুন গেম যোগ করুন";
-$("saveGameBtn").textContent="গেম যোগ করুন";
-$("cancelEditBtn").classList.add("hidden");
-gameMsg("");
+ editingGameId=null;
+ $("gameName").value="";
+ $("gameIcon").value="";
+ $("gameDescription").value="";
+ $("gameUrl").value="";
+ $("formTitle").textContent="নতুন গেম যোগ করুন";
+ $("saveGameBtn").textContent="গেম যোগ করুন";
+ $("cancelEditBtn").classList.add("hidden");
+ gameMsg("");
 }
 
 // LOAD GAMES
 async function loadGames(){
-$("games").textContent="গেম লোড হচ্ছে...";
+ $("games").textContent="গেম লোড হচ্ছে...";
 
-try{
-const data=await api("/api/admin/games");
-const list=data.games||[];
+ try{
+  const data=await api("/api/admin/games");
+  const list=data.games||[];
 
-$("games").innerHTML="";
+  $("games").innerHTML="";
 
-if(!list.length){
-$("games").textContent="এখনো কোনো গেম যোগ করা হয়নি";
-return;
-}
+  if(!list.length){
+   $("games").textContent="এখনো কোনো গেম যোগ করা হয়নি";
+   return;
+  }
 
-list.forEach(g=>{
-const box=document.createElement("div");
-box.className="item";
+  list.forEach(g=>{
+   const box=document.createElement("div");
+   box.className="item";
 
-const title=document.createElement("h3");
-title.textContent=(g.icon||"🎮")+" "+(g.name||"নামহীন গেম");
+   const title=document.createElement("h3");
+   title.textContent=(g.icon||"🎮")+" "+(g.name||"নামহীন গেম");
 
-const description=document.createElement("p");
-description.textContent=g.description||"কোনো বিবরণ নেই";
+   const description=document.createElement("p");
+   description.textContent=g.description||"কোনো বিবরণ নেই";
 
-const link=document.createElement("p");
-link.textContent="URL: "+(g.url||"নেই");
+   const link=document.createElement("p");
+   link.textContent="URL: "+(g.url||"নেই");
 
-const status=document.createElement("p");
-status.className="status";
-status.textContent=g.enabled===false?"বন্ধ":"চালু";
+   const status=document.createElement("p");
+   status.className="status";
+   status.textContent=g.active===false?"বন্ধ":"চালু";
 
-const edit=document.createElement("button");
-edit.textContent="EDIT";
-edit.onclick=()=>editGame(g);
+   const edit=document.createElement("button");
+   edit.textContent="EDIT";
+   edit.onclick=()=>editGame(g);
 
-const toggle=document.createElement("button");
-toggle.textContent=g.enabled===false?"চালু করুন":"বন্ধ করুন";
-toggle.className=g.enabled===false?"green":"gray";
-toggle.onclick=()=>toggleGame(g.id);
+   const toggle=document.createElement("button");
+   toggle.textContent=g.active===false?"চালু করুন":"বন্ধ করুন";
+   toggle.className=g.active===false?"green":"gray";
+   toggle.onclick=()=>toggleGame(g.id);
 
-const del=document.createElement("button");
-del.textContent="DELETE";
-del.className="reject";
-del.onclick=()=>deleteGame(g.id,g.name);
+   const del=document.createElement("button");
+   del.textContent="DELETE";
+   del.className="reject";
+   del.onclick=()=>deleteGame(g.id,g.name);
 
-box.append(title,description,link,status,edit,toggle,del);
-$("games").appendChild(box);
-});
-
-}catch(e){
-$("games").textContent="Game Error: "+e.message;
-}
+   box.append(title,description,link,status,edit,toggle,del);
+   $("games").appendChild(box);
+  });
+ }catch(e){
+  $("games").textContent="Game Error: "+e.message;
+  throw e;
+ }
 }
 
 // ADD / UPDATE GAME
 $("saveGameBtn").onclick=async()=>{
-const name=$("gameName").value.trim();
-const icon=$("gameIcon").value.trim()||"🎮";
-const description=$("gameDescription").value.trim();
-const url=$("gameUrl").value.trim();
+ const name=$("gameName").value.trim();
+ const icon=$("gameIcon").value.trim()||"🎮";
+ const description=$("gameDescription").value.trim();
+ const url=$("gameUrl").value.trim();
 
-if(!name){
-gameMsg("গেমের নাম লিখুন");
-return;
-}
+ if(!name){
+  gameMsg("গেমের নাম লিখুন");
+  return;
+ }
 
-if(url){
-try{
-const parsed=new URL(url);
-if(!["http:","https:"].includes(parsed.protocol)){
-throw Error();
-}
-}catch(e){
-gameMsg("সঠিক http/https URL দিন");
-return;
-}
-}
+ if(url){
+  try{
+   const parsed=new URL(url);
+   if(!["http:","https:"].includes(parsed.protocol))throw Error();
+  }catch(e){
+   gameMsg("সঠিক http/https URL দিন");
+   return;
+  }
+ }
 
-const body={name,icon,description,url};
+ const body={name,icon,description,url};
+ $("saveGameBtn").disabled=true;
+ gameMsg("সেভ হচ্ছে...");
 
-$("saveGameBtn").disabled=true;
-gameMsg("সেভ হচ্ছে...");
+ try{
+  if(editingGameId){
+   await api("/api/admin/games/"+encodeURIComponent(editingGameId),{
+    method:"PUT",body:JSON.stringify(body)
+   });
+   alert("গেম আপডেট হয়েছে");
+  }else{
+   await api("/api/admin/games",{
+    method:"POST",body:JSON.stringify(body)
+   });
+   alert("নতুন গেম যোগ হয়েছে");
+  }
 
-try{
-if(editingGameId){
-await api(
-"/api/admin/games/"+encodeURIComponent(editingGameId),
-{
-method:"PUT",
-body:JSON.stringify(body)
-}
-);
-alert("গেম আপডেট হয়েছে");
-}else{
-await api("/api/admin/games",{
-method:"POST",
-body:JSON.stringify(body)
-});
-alert("নতুন গেম যোগ হয়েছে");
-}
-
-resetGameForm();
-await loadGames();
-
-}catch(e){
-gameMsg("সমস্যা: "+e.message);
-}finally{
-$("saveGameBtn").disabled=false;
-}
+  resetGameForm();
+  await loadGames();
+ }catch(e){
+  gameMsg("সমস্যা: "+e.message);
+ }finally{
+  $("saveGameBtn").disabled=false;
+ }
 };
 
 // EDIT GAME
 function editGame(g){
-editingGameId=g.id;
-
-$("gameName").value=g.name||"";
-$("gameIcon").value=g.icon||"";
-$("gameDescription").value=g.description||"";
-$("gameUrl").value=g.url||"";
-
-$("formTitle").textContent="গেম পরিবর্তন করুন";
-$("saveGameBtn").textContent="আপডেট করুন";
-$("cancelEditBtn").classList.remove("hidden");
-
-window.scrollTo({top:0,behavior:"smooth"});
+ editingGameId=g.id;
+ $("gameName").value=g.name||"";
+ $("gameIcon").value=g.icon||"";
+ $("gameDescription").value=g.description||"";
+ $("gameUrl").value=g.url||"";
+ $("formTitle").textContent="গেম পরিবর্তন করুন";
+ $("saveGameBtn").textContent="আপডেট করুন";
+ $("cancelEditBtn").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// CANCEL EDIT
 $("cancelEditBtn").onclick=resetGameForm;
 
 // ENABLE / DISABLE
 async function toggleGame(id){
-try{
-await api(
-"/api/admin/games/"+encodeURIComponent(id)+"/toggle",
-{method:"POST"}
-);
-
-await loadGames();
-}catch(e){
-alert("সমস্যা: "+e.message);
-}
+ try{
+  await api("/api/admin/games/"+encodeURIComponent(id)+"/toggle",{
+   method:"POST"
+  });
+  await loadGames();
+ }catch(e){
+  alert("সমস্যা: "+e.message);
+ }
 }
 
 // DELETE GAME
 async function deleteGame(id,name){
-if(!confirm('"'+name+'" গেমটি Delete করবেন?'))return;
+ if(!confirm('"'+name+'" গেমটি Delete করবেন?'))return;
 
-try{
-await api(
-"/api/admin/games/"+encodeURIComponent(id),
-{method:"DELETE"}
-);
-
-alert("গেম Delete হয়েছে");
-await loadGames();
-
-}catch(e){
-alert("সমস্যা: "+e.message);
-}
+ try{
+  await api("/api/admin/games/"+encodeURIComponent(id),{
+   method:"DELETE"
+  });
+  alert("গেম Delete হয়েছে");
+  await loadGames();
+ }catch(e){
+  alert("সমস্যা: "+e.message);
+ }
 }
 
 $("refreshBtn").onclick=refreshAll;
 $("logoutBtn").onclick=()=>signOut(auth);
-
 </script>
 </body>
 </html>
