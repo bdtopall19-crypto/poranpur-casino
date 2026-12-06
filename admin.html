@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -11,17 +10,22 @@ body{margin:0;padding:16px;background:#101014;color:white;font-family:Arial}
 main{max-width:900px;margin:auto}
 h1,h2{color:#e9bd58}
 .card{background:#20202a;padding:20px;margin:15px 0;border-radius:14px}
-input{width:100%;padding:14px;margin:8px 0;background:#30303b;color:white;border:1px solid #555;border-radius:8px}
-button{padding:12px 18px;margin:5px;border:0;border-radius:8px;background:#e9bd58;font-weight:bold}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#30303b;color:white;border:1px solid #555;border-radius:8px}
+textarea{min-height:70px}
+button{padding:11px 15px;margin:5px;border:0;border-radius:8px;background:#e9bd58;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 .reject{background:#d94c4c;color:white}
+.green{background:#258b56;color:white}
+.gray{background:#555;color:white}
 .hidden{display:none}
 .item{background:#30303b;padding:15px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
 #message{white-space:pre-wrap;color:#ffca65}
+.status{color:#e9bd58}
 </style>
 </head>
 <body>
 <main>
+
 <h1>পরানপুর Admin Panel</h1>
 
 <div id="loginBox" class="card">
@@ -33,11 +37,12 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="dashboard" class="hidden">
+
 <div class="card">
 <h2>Admin Dashboard</h2>
 <p>Admin: <span id="adminEmail"></span></p>
-<button id="refreshBtn">Refresh</button>
-<button id="logoutBtn">Logout</button>
+<button id="refreshBtn">সব Refresh</button>
+<button id="logoutBtn" class="reject">Logout</button>
 </div>
 
 <div class="card">
@@ -45,6 +50,28 @@ button:disabled{opacity:.5}
 <p>Pending: <b id="pendingCount">0</b></p>
 <div id="requests">Loading...</div>
 </div>
+
+<div class="card">
+<h2>🎮 Game Management</h2>
+
+<h3 id="formTitle">নতুন গেম যোগ করুন</h3>
+
+<input id="gameName" placeholder="গেমের নাম">
+<input id="gameIcon" placeholder="গেমের আইকন (যেমন 🎮)">
+<textarea id="gameDescription" placeholder="গেমের বিবরণ"></textarea>
+<input id="gameUrl" placeholder="গেমের URL (https://...)">
+
+<button id="saveGameBtn">গেম যোগ করুন</button>
+<button id="cancelEditBtn" class="gray hidden">Edit বাতিল</button>
+
+<p id="gameMessage"></p>
+</div>
+
+<div class="card">
+<h2>📋 সব গেম</h2>
+<div id="games">Loading...</div>
+</div>
+
 </div>
 </main>
 
@@ -71,13 +98,22 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const $=id=>document.getElementById(id);
 
-function msg(t){$("message").textContent=t;}
+let editingGameId=null;
+
+function msg(t){
+$("message").textContent=t;
+}
+
+function gameMsg(t){
+$("gameMessage").textContent=t;
+}
 
 async function api(url,options={}){
 const user=auth.currentUser;
 if(!user)throw Error("Admin Login প্রয়োজন");
 
 const token=await user.getIdToken(true);
+
 const response=await fetch(url,{
 ...options,
 headers:{
@@ -88,7 +124,11 @@ headers:{
 });
 
 const data=await response.json().catch(()=>({}));
-if(!response.ok)throw Error(data.error||"Server Error");
+
+if(!response.ok){
+throw Error(data.error||"Server Error");
+}
+
 return data;
 }
 
@@ -136,10 +176,19 @@ return;
 $("loginBox").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 $("adminEmail").textContent=user.email;
-await loadRequests();
+
+await refreshAll();
 });
 
-// LOAD REQUESTS
+// REFRESH
+async function refreshAll(){
+await Promise.all([
+loadRequests(),
+loadGames()
+]);
+}
+
+// PAYMENT REQUESTS
 async function loadRequests(){
 $("requests").textContent="Loading...";
 $("refreshBtn").disabled=true;
@@ -193,7 +242,6 @@ $("refreshBtn").disabled=false;
 }
 }
 
-// APPROVE / REJECT
 async function process(id,action,a,b){
 const approval=action==="approve";
 
@@ -220,7 +268,183 @@ b.disabled=false;
 }
 }
 
-$("refreshBtn").onclick=loadRequests;
+// GAME FORM RESET
+function resetGameForm(){
+editingGameId=null;
+$("gameName").value="";
+$("gameIcon").value="";
+$("gameDescription").value="";
+$("gameUrl").value="";
+$("formTitle").textContent="নতুন গেম যোগ করুন";
+$("saveGameBtn").textContent="গেম যোগ করুন";
+$("cancelEditBtn").classList.add("hidden");
+gameMsg("");
+}
+
+// LOAD GAMES
+async function loadGames(){
+$("games").textContent="গেম লোড হচ্ছে...";
+
+try{
+const data=await api("/api/admin/games");
+const list=data.games||[];
+
+$("games").innerHTML="";
+
+if(!list.length){
+$("games").textContent="এখনো কোনো গেম যোগ করা হয়নি";
+return;
+}
+
+list.forEach(g=>{
+const box=document.createElement("div");
+box.className="item";
+
+const title=document.createElement("h3");
+title.textContent=(g.icon||"🎮")+" "+(g.name||"নামহীন গেম");
+
+const description=document.createElement("p");
+description.textContent=g.description||"কোনো বিবরণ নেই";
+
+const link=document.createElement("p");
+link.textContent="URL: "+(g.url||"নেই");
+
+const status=document.createElement("p");
+status.className="status";
+status.textContent=g.enabled===false?"বন্ধ":"চালু";
+
+const edit=document.createElement("button");
+edit.textContent="EDIT";
+edit.onclick=()=>editGame(g);
+
+const toggle=document.createElement("button");
+toggle.textContent=g.enabled===false?"চালু করুন":"বন্ধ করুন";
+toggle.className=g.enabled===false?"green":"gray";
+toggle.onclick=()=>toggleGame(g.id);
+
+const del=document.createElement("button");
+del.textContent="DELETE";
+del.className="reject";
+del.onclick=()=>deleteGame(g.id,g.name);
+
+box.append(title,description,link,status,edit,toggle,del);
+$("games").appendChild(box);
+});
+
+}catch(e){
+$("games").textContent="Game Error: "+e.message;
+}
+}
+
+// ADD / UPDATE GAME
+$("saveGameBtn").onclick=async()=>{
+const name=$("gameName").value.trim();
+const icon=$("gameIcon").value.trim()||"🎮";
+const description=$("gameDescription").value.trim();
+const url=$("gameUrl").value.trim();
+
+if(!name){
+gameMsg("গেমের নাম লিখুন");
+return;
+}
+
+if(url){
+try{
+const parsed=new URL(url);
+if(!["http:","https:"].includes(parsed.protocol)){
+throw Error();
+}
+}catch(e){
+gameMsg("সঠিক http/https URL দিন");
+return;
+}
+}
+
+const body={name,icon,description,url};
+
+$("saveGameBtn").disabled=true;
+gameMsg("সেভ হচ্ছে...");
+
+try{
+if(editingGameId){
+await api(
+"/api/admin/games/"+encodeURIComponent(editingGameId),
+{
+method:"PUT",
+body:JSON.stringify(body)
+}
+);
+alert("গেম আপডেট হয়েছে");
+}else{
+await api("/api/admin/games",{
+method:"POST",
+body:JSON.stringify(body)
+});
+alert("নতুন গেম যোগ হয়েছে");
+}
+
+resetGameForm();
+await loadGames();
+
+}catch(e){
+gameMsg("সমস্যা: "+e.message);
+}finally{
+$("saveGameBtn").disabled=false;
+}
+};
+
+// EDIT GAME
+function editGame(g){
+editingGameId=g.id;
+
+$("gameName").value=g.name||"";
+$("gameIcon").value=g.icon||"";
+$("gameDescription").value=g.description||"";
+$("gameUrl").value=g.url||"";
+
+$("formTitle").textContent="গেম পরিবর্তন করুন";
+$("saveGameBtn").textContent="আপডেট করুন";
+$("cancelEditBtn").classList.remove("hidden");
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// CANCEL EDIT
+$("cancelEditBtn").onclick=resetGameForm;
+
+// ENABLE / DISABLE
+async function toggleGame(id){
+try{
+await api(
+"/api/admin/games/"+encodeURIComponent(id)+"/toggle",
+{method:"POST"}
+);
+
+await loadGames();
+}catch(e){
+alert("সমস্যা: "+e.message);
+}
+}
+
+// DELETE GAME
+async function deleteGame(id,name){
+if(!confirm('"'+name+'" গেমটি Delete করবেন?'))return;
+
+try{
+await api(
+"/api/admin/games/"+encodeURIComponent(id),
+{method:"DELETE"}
+);
+
+alert("গেম Delete হয়েছে");
+await loadGames();
+
+}catch(e){
+alert("সমস্যা: "+e.message);
+}
+}
+
+$("refreshBtn").onclick=refreshAll;
 $("logoutBtn").onclick=()=>signOut(auth);
 
 </script>
