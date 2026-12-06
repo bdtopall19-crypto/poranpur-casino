@@ -4,72 +4,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101014">
 <title>পরানপুর Admin Panel</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:16px;
- background:#101014;color:#fff;
- font-family:Arial,sans-serif;
-}
-.container{max-width:950px;margin:auto}
-h1{text-align:center;color:#e9bd58}
-h2{color:#e9bd58}
-.card{
- background:#1e1e27;padding:20px;
- border:1px solid #393945;
- border-radius:14px;margin:15px 0;
-}
-input{
- width:100%;padding:14px;
- margin:8px 0;border-radius:8px;
- border:1px solid #555;
- background:#292934;color:white;
- font-size:16px;
-}
-button{
- border:0;border-radius:8px;
- padding:12px 18px;margin:5px;
- background:#e9bd58;color:#111;
- font-weight:bold;cursor:pointer;
-}
+body{margin:0;padding:16px;background:#101014;color:white;font-family:Arial}
+main{max-width:900px;margin:auto}
+h1,h2{color:#e9bd58}
+.card{background:#20202a;padding:20px;margin:15px 0;border-radius:14px}
+input{width:100%;padding:14px;margin:8px 0;background:#30303b;color:white;border:1px solid #555;border-radius:8px}
+button{padding:12px 18px;margin:5px;border:0;border-radius:8px;background:#e9bd58;font-weight:bold}
+button:disabled{opacity:.5}
 .reject{background:#d94c4c;color:white}
-.hidden{display:none!important}
-.item{
- background:#292934;padding:15px;
- border-radius:10px;margin:12px 0;
- overflow-wrap:anywhere;
-}
-#message{color:#ffcb65;white-space:pre-wrap}
-.small{color:#aaa;font-size:13px}
+.hidden{display:none}
+.item{background:#30303b;padding:15px;margin:12px 0;border-radius:10px;overflow-wrap:anywhere}
+#message{white-space:pre-wrap;color:#ffca65}
 </style>
 </head>
-
 <body>
-<div class="container">
-
+<main>
 <h1>পরানপুর Admin Panel</h1>
 
-<!-- LOGIN -->
 <div id="loginBox" class="card">
 <h2>Admin Login</h2>
-
-<input id="email" type="email"
-placeholder="Admin Email" autocomplete="username">
-
-<input id="password" type="password"
-placeholder="Password" autocomplete="current-password">
-
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
 <button id="loginBtn">LOGIN</button>
-
 <p id="message"></p>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
-
 <div class="card">
 <h2>Admin Dashboard</h2>
 <p>Admin: <span id="adminEmail"></span></p>
@@ -79,257 +42,186 @@ placeholder="Password" autocomplete="current-password">
 
 <div class="card">
 <h2>Payment Requests</h2>
-<p>Pending Requests: <b id="pendingCount">0</b></p>
+<p>Pending: <b id="pendingCount">0</b></p>
 <div id="requests">Loading...</div>
 </div>
-
 </div>
-</div>
+</main>
 
 <script type="module">
-
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
+getAuth,signInWithEmailAndPassword,
+onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-import {
- getFirestore,
- collection,
- query,
- where,
- onSnapshot,
- doc,
- runTransaction,
- serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-// FIREBASE CONFIGURATION
-
-const firebaseConfig = {
- apiKey: "AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
- authDomain: "md-morshed-video.firebaseapp.com",
- projectId: "md-morshed-video",
- storageBucket: "md-morshed-video.firebasestorage.app",
- messagingSenderId: "580588752961",
- appId: "1:580588752961:web:636ed6279a3c17c51536c0"
+const firebaseConfig={
+apiKey:"AIzaSyDp7djf_SFsF73pZpbrddvq7FF-0ucT1Ps",
+authDomain:"md-morshed-video.firebaseapp.com",
+projectId:"md-morshed-video",
+storageBucket:"md-morshed-video.firebasestorage.app",
+messagingSenderId:"580588752961",
+appId:"1:580588752961:web:636ed6279a3c17c51536c0"
 };
 
-// ADMIN EMAIL
-const ADMIN_EMAIL = "bdtopall19@gmail.com";
+const ADMIN_EMAIL="bdtopall19@gmail.com";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+function msg(t){$("message").textContent=t;}
 
-const $ = id => document.getElementById(id);
+async function api(url,options={}){
+const user=auth.currentUser;
+if(!user)throw Error("Admin Login প্রয়োজন");
 
-let unsubscribe = null;
+const token=await user.getIdToken(true);
+const response=await fetch(url,{
+...options,
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token,
+...(options.headers||{})
+}
+});
 
-function showMessage(text){
- $("message").textContent = text;
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw Error(data.error||"Server Error");
+return data;
 }
 
 // LOGIN
+$("loginBtn").onclick=async()=>{
+const email=$("email").value.trim();
+const password=$("password").value;
 
-$("loginBtn").addEventListener("click", async()=>{
- const email = $("email").value.trim();
- const password = $("password").value;
-
- if(!email || !password){
-  showMessage("Email এবং Password লিখুন");
-  return;
- }
-
- $("loginBtn").disabled = true;
- showMessage("Login হচ্ছে...");
-
- try{
-  await signInWithEmailAndPassword(auth,email,password);
-  showMessage("");
- }catch(error){
-  showMessage("Login Error: "+error.code+"\n"+error.message);
- }finally{
-  $("loginBtn").disabled = false;
- }
-});
-
-// ENTER KEY LOGIN
-
-$("password").addEventListener("keydown",e=>{
- if(e.key==="Enter") $("loginBtn").click();
-});
-
-// AUTH CHECK
-
-onAuthStateChanged(auth,user=>{
- if(user && user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
-  $("loginBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("adminEmail").textContent=user.email;
-  loadRequests();
- }else{
-  stopRequests();
-  $("dashboard").classList.add("hidden");
-  $("loginBox").classList.remove("hidden");
-
-  if(user){
-   showMessage("এই Email Admin হিসেবে অনুমোদিত নয়");
-   signOut(auth);
-  }
- }
-});
-
-// STOP LISTENER
-
-function stopRequests(){
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
+if(!email||!password){
+msg("Email এবং Password লিখুন");
+return;
 }
 
-// LOAD PAYMENT REQUESTS
+$("loginBtn").disabled=true;
+msg("Login হচ্ছে...");
 
-function loadRequests(){
- stopRequests();
+try{
+await signInWithEmailAndPassword(auth,email,password);
+msg("");
+}catch(e){
+msg("Login Error: "+e.message);
+}finally{
+$("loginBtn").disabled=false;
+}
+};
 
- $("requests").textContent="Loading...";
+$("password").addEventListener("keydown",e=>{
+if(e.key==="Enter")$("loginBtn").click();
+});
 
- const q=query(
-  collection(db,"paymentRequests"),
-  where("status","==","pending")
- );
+// AUTH
+onAuthStateChanged(auth,async user=>{
+if(!user){
+$("loginBox").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+return;
+}
 
- unsubscribe=onSnapshot(q,snapshot=>{
-  $("requests").innerHTML="";
+if((user.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+msg("Admin অনুমতি নেই");
+await signOut(auth);
+return;
+}
 
-  $("pendingCount").textContent=snapshot.size;
+$("loginBox").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("adminEmail").textContent=user.email;
+await loadRequests();
+});
 
-  if(snapshot.empty){
-   $("requests").textContent="কোনো Pending Request নেই";
-   return;
-  }
+// LOAD REQUESTS
+async function loadRequests(){
+$("requests").textContent="Loading...";
+$("refreshBtn").disabled=true;
 
-  snapshot.forEach(item=>{
-   const data=item.data();
+try{
+const data=await api("/api/admin/requests");
+const list=data.requests||[];
 
-   const div=document.createElement("div");
-   div.className="item";
+$("pendingCount").textContent=list.length;
+$("requests").innerHTML="";
 
-   const heading=document.createElement("h3");
-   heading.textContent="Payment Request";
+if(!list.length){
+$("requests").textContent="কোনো Pending Request নেই";
+return;
+}
 
-   const details=document.createElement("p");
-   details.textContent=
-    "User ID: "+(data.uid||data.userId||"N/A")+
-    "\nAmount: ৳"+(data.amount??"N/A")+
-    "\nMethod: "+(data.method||"N/A")+
-    "\nTransaction ID: "+(data.trxId||"N/A")+
-    "\nStatus: "+(data.status||"N/A");
+list.forEach(r=>{
+const box=document.createElement("div");
+box.className="item";
 
-   const approve=document.createElement("button");
-   approve.textContent="APPROVE";
-   approve.onclick=()=>updateRequest(item.id,data,"approved");
+const title=document.createElement("h3");
+title.textContent="Payment Request";
 
-   const reject=document.createElement("button");
-   reject.textContent="REJECT";
-   reject.className="reject";
-   reject.onclick=()=>updateRequest(item.id,data,"rejected");
+const details=document.createElement("pre");
+details.textContent=
+"Request ID: "+r.id+
+"\nUser UID: "+(r.uid||r.userId||"N/A")+
+"\nAmount: ৳"+(r.amount??"N/A")+
+"\nMethod: "+(r.method||"N/A")+
+"\nTransaction ID: "+(r.trxId||r.transactionId||"N/A")+
+"\nStatus: "+r.status;
 
-   div.append(heading,details,approve,reject);
-   $("requests").appendChild(div);
-  });
+const approve=document.createElement("button");
+approve.textContent="APPROVE";
 
- },error=>{
-  $("requests").textContent="Firestore Error: "+error.message;
- });
+const reject=document.createElement("button");
+reject.textContent="REJECT";
+reject.className="reject";
+
+approve.onclick=()=>process(r.id,"approve",approve,reject);
+reject.onclick=()=>process(r.id,"reject",approve,reject);
+
+box.append(title,details,approve,reject);
+$("requests").appendChild(box);
+});
+
+}catch(e){
+$("requests").textContent="Error: "+e.message;
+}finally{
+$("refreshBtn").disabled=false;
+}
 }
 
 // APPROVE / REJECT
+async function process(id,action,a,b){
+const approval=action==="approve";
 
-async function updateRequest(id,data,status){
+if(!confirm(approval?
+"পেমেন্ট Approve করে Wallet-এ ভার্চুয়াল টাকা যোগ করবেন?":
+"Payment Reject করবেন?"))return;
 
- if(!auth.currentUser ||
- auth.currentUser.email?.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-  alert("Admin Login প্রয়োজন");
-  return;
- }
+a.disabled=true;
+b.disabled=true;
 
- if(status==="approved"){
-  if(!Number.isInteger(data.amount)||data.amount<1||
-  !["bKash","Nagad"].includes(data.method)||
-  typeof data.trxId!=="string"||data.trxId.length<4){
-   alert("Payment তথ্য সঠিক নয়");
-   return;
-  }
- }
+try{
+const result=await api(
+"/api/admin/requests/"+encodeURIComponent(id)+"/"+action,
+{method:"POST"}
+);
 
- if(!confirm(status==="approved"?
- "Payment Approve করবেন?":"Payment Reject করবেন?"))return;
+alert(result.message||"সফল হয়েছে");
+await loadRequests();
 
- try{
-  await runTransaction(db,async transaction=>{
-
-   const requestRef=doc(db,"paymentRequests",id);
-   const current=await transaction.get(requestRef);
-
-   if(!current.exists()||current.data().status!=="pending"){
-    throw new Error("Request আর Pending নেই");
-   }
-
-   const currentData=current.data();
-
-   if(status==="approved"){
-
-    const trxRef=doc(
-     db,"usedTransactions",encodeURIComponent(currentData.trxId)
-    );
-
-    const existing=await transaction.get(trxRef);
-
-    if(existing.exists()){
-     throw new Error("Transaction ID আগে ব্যবহার হয়েছে");
-    }
-
-    transaction.set(trxRef,{
-     trxId:currentData.trxId,
-     requestId:id,
-     usedAt:serverTimestamp()
-    });
-   }
-
-   transaction.update(requestRef,{
-    status:status,
-    reviewedBy:auth.currentUser.email,
-    reviewedAt:serverTimestamp()
-   });
-
-  });
-
-  alert(status==="approved"?
-  "Payment Approved":"Payment Rejected");
-
- }catch(error){
-  alert("Error: "+error.message);
- }
+}catch(e){
+alert("সমস্যা: "+e.message);
+a.disabled=false;
+b.disabled=false;
+}
 }
 
-// REFRESH
-
-$("refreshBtn").addEventListener("click",loadRequests);
-
-// LOGOUT
-
-$("logoutBtn").addEventListener("click",async()=>{
- stopRequests();
- await signOut(auth);
-});
+$("refreshBtn").onclick=loadRequests;
+$("logoutBtn").onclick=()=>signOut(auth);
 
 </script>
 </body>
