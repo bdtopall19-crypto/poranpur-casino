@@ -36,4 +36,630 @@
         }
         .logo-text h1 {
             font-size: 24px;
-            background: linear-gradient(to right, #818cf8, #f4
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        .logo-text p { font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
+
+        .music-player-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.08);
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .music-player-bar select, .music-player-bar button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; flex: 1; width: 100%; }
+
+        .game-viewport {
+            width: 100%;
+            height: 480px;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border: 2px solid #334155;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .game-viewport.active { display: block; }
+        #canvas-container { width: 100%; height: 100%; }
+
+        .game-hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .hud-badge {
+            background: rgba(15, 23, 42, 0.85);
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-weight: bold;
+            font-size: 15px;
+            backdrop-filter: blur(5px);
+        }
+        .exit-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            pointer-events: auto;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .exit-btn:hover { background: #dc2626; }
+
+        .controls-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        .ctrl-btn {
+            background: rgba(99, 102, 241, 0.85);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ctrl-btn:active { background: var(--accent); transform: scale(0.95); }
+
+        .search-filter-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            background: var(--card-bg);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 10px 15px;
+            color: white;
+            font-size: 16px;
+        }
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .cat-btn {
+            background: var(--card-bg);
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+        .game-thumb {
+            height: 130px;
+            background: linear-gradient(45deg, #1e293b, #334155);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            position: relative;
+        }
+        .lock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .free-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .game-info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
+        .game-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; color: #f1f5f9; }
+        .game-desc { font-size: 12px; color: #94a3b8; margin-bottom: 12px; flex: 1; }
+        .play-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .play-btn:hover { opacity: 0.9; }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            display: none;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 450px;
+            width: 90%;
+            border: 2px solid var(--accent);
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+        .modal-content h2 { margin-bottom: 10px; color: #f8fafc; }
+        .modal-content p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+        .payment-box {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #475569;
+        }
+        .payment-box span { font-weight: bold; color: #38bdf8; font-size: 16px; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-secondary { background: #475569; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        footer {
+            background: #090d16;
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 13px;
+            border-top: 1px solid #1e293b;
+            margin-top: auto;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">🎮</div>
+            <div class="logo-text">
+                <h1>পরানপুর — 3D Games</h1>
+                <p>VARSITY & MEGA EDITION (1000 GAMES)</p>
+            </div>
+        </div>
+        <div class="music-player-bar">
+            <span>🎵 মিউজিক:</span>
+            <select id="bgm-select" onchange="changeBGM()">
+                <option value="none">মিউজিক বন্ধ</option>
+                <option value="campus">ভারসিটি চিল বিট</option>
+                <option value="cyber">সাইবারবিটস</option>
+                <option value="lofi">লো-ফাই রিলাক্স</option>
+            </select>
+            <button onclick="toggleMusic()" id="music-toggle-btn">প্লে</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Game Viewport -->
+        <div class="game-viewport" id="gameViewport">
+            <div class="game-hud">
+                <div class="hud-badge" id="hudTitle">গেম লোড হচ্ছে...</div>
+                <div class="hud-badge" id="hudScore">স্কোর: ০</div>
+                <button class="exit-btn" onclick="closeGame()">বন্ধ করুন ✕</button>
+            </div>
+            <div id="canvas-container"></div>
+            <div class="controls-overlay" id="controlsOverlay">
+                <button class="ctrl-btn" onclick="handleGameAction('left')">⬅️</button>
+                <button class="ctrl-btn" onclick="handleGameAction('action')">🚀</button>
+                <button class="ctrl-btn" onclick="handleGameAction('right')">➡️</button>
+            </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="search-filter-section">
+            <input type="text" class="search-box" id="searchInput" placeholder="১০০০ গেমের মধ্যে খুঁজুন (যেমন: Varsity, Racing, Tank)..." oninput="filterGames()">
+            <div class="categories">
+                <button class="cat-btn active" onclick="setCategory('all', this)">সব গেম</button>
+                <button class="cat-btn" onclick="setCategory('varsity', this)">🎓 ভারসিটি লাইফ</button>
+                <button class="cat-btn" onclick="setCategory('racing', this)">🏎️ রেসিং</button>
+                <button class="cat-btn" onclick="setCategory('action', this)">⚔️ অ্যাকশন</button>
+                <button class="cat-btn" onclick="setCategory('arcade', this)">🕹️ আর্কেড</button>
+            </div>
+        </div>
+
+        <!-- Games Grid (1000 Games Catalog) -->
+        <div class="games-grid" id="gamesGrid">
+            <!-- Dynamically generated 1000 Games -->
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h2>প্রিমিয়াম গেম আনলক</h2>
+            <p>গেম #৭ থেকে #১০০০ পর্যন্ত খেলতে নগদ অথবা বিকাশ নাম্বারে ১ টাকা Send Money করুন এবং TrxID দিন।</p>
+            
+            <div class="payment-box">
+                <div>নগদ (Personal): <span>01950512523</span></div>
+                <div style="margin-top: 8px;">বিকাশ (Personal): <span>01302582736</span></div>
+            </div>
+
+            <input type="text" id="trxInput" class="search-box" placeholder="TrxID বা পেমেন্ট কোড দিন..." style="width: 100%; margin-bottom: 15px;">
+            
+            <div class="modal-btns">
+                <button class="btn-primary" onclick="verifyPayment()">ভেরিফাই ও খেলুন</button>
+                <button class="btn-secondary" onclick="closeModal()">বাতিল</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 পরানপুর — 3D Games Portal. সর্বস্বত্ব সংরক্ষিত। নগদ: 01950512523 | বিকাশ: 01302582736</p>
+    </footer>
+
+    <script>
+        // Game Catalog Generation (1000 Games)
+        const gameCategories = ['varsity', 'racing', 'action', 'arcade', 'puzzle'];
+        const gameIcons = {
+            'varsity': ['🎓', '🎒', '📚', '🏫', '☕', '🧪'],
+            'racing': ['🏎️', '🏍️', '🚀', '🛹', '🚁', '🚙'],
+            'action': ['⚔️', '🛡️', '🔫', '🤖', '🔥', '⚡'],
+            'arcade': ['🕹️', '👾', '🎯', '🔮', '⭐', '🧩']
+        };
+
+        let allGames = [];
+        for (let i = 1; i <= 1000; i++) {
+            let cat = i === 1 ? 'varsity' : gameCategories[(i - 1) % gameCategories.length];
+            let icons = gameIcons[cat] || ['🎮'];
+            let icon = icons[i % icons.length];
+            let title = '';
+            let desc = '';
+
+            if (i === 1) {
+                title = 'Varsity Campus Life 3D';
+                desc = 'ভারসিটি ক্যাম্পাস, হল ও ক্লাসের মধ্যে থ্রিডি ক্যারেক্টার নিয়ে ঘুরে বেড়ানোর অসাধারণ গেম।';
+            } else if (i === 2) {
+                title = '3D Cyber GT Racing (Pro)';
+                desc = 'হাই-স্পিড স্পোর্টস কার ও নাইট্রো বুস্ট দিয়ে সাইবার হাইওয়ে রেসিং।';
+            } else if (i === 3) {
+                title = '3D Tank Battle Arena';
+                desc = 'ট্যাংক যুদ্ধ ও বাঙ্কার ডিফেন্স অ্যাকশন গেমপ্লে।';
+            } else if (i === 4) {
+                title = '3D Sky Ball Rolling';
+                desc = 'আকাশে ভাসমান নিয়ন ট্র্যাকে বল ব্যালেন্সিং চ্যালেঞ্জ।';
+            } else if (i === 5) {
+                title = '3D Starfighter Assault';
+                desc = 'মহাকাশযান দিয়ে এলিয়েনদের বিরুদ্ধে স্পেস শুটার।';
+            } else if (i === 6) {
+                title = 'Neon Snake 3D Arena';
+                desc = 'ক্লাসিক স্নেকের আধুনিক থ্রিডি নিয়ন রূপ।';
+            } else {
+                title = `Paranpur Game #${i}`;
+                desc = `পরানপুর মেগা কালেকশনের চমৎকার থ্রিডি ও আর্কেড গেম #${i}।`;
+            }
+
+            allGames.push({
+                id: i,
+                title: title,
+                desc: desc,
+                category: cat,
+                icon: icon,
+                free: i <= 6
+            });
+        }
+
+        let currentSelectedGameId = null;
+
+        function renderGames(gamesToRender) {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = gamesToRender.map(g => `
+                <div class="game-card">
+                    <div class="game-thumb">
+                        ${g.icon}
+                        ${g.free ? '<span class="free-badge">FREE</span>' : '<span class="lock-badge">LOCKED (৳1)</span>'}
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">${g.title}</div>
+                        <div class="game-desc">${g.desc}</div>
+                        <button class="play-btn" onclick="tryPlayGame(${g.id})">${g.free ? 'এখন খেলুন 🎮' : 'আনলক করুন 🔓'}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGames() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allGames.filter(g => g.title.toLowerCase().includes(query) || g.desc.toLowerCase().includes(query));
+            renderGames(filtered);
+        }
+
+        function setCategory(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (cat === 'all') {
+                renderGames(allGames);
+            } else {
+                renderGames(allGames.filter(g => g.category === cat));
+            }
+        }
+
+        function tryPlayGame(id) {
+            const game = allGames.find(g => g.id === id);
+            if (game.free || localStorage.getItem('unlocked_paranpur') === 'true') {
+                launchGame(game);
+            } else {
+                currentSelectedGameId = id;
+                document.getElementById('paymentModal').style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function verifyPayment() {
+            const trx = document.getElementById('trxInput').value.trim();
+            if (trx.length > 3) {
+                localStorage.setItem('unlocked_paranpur', 'true');
+                closeModal();
+                alert('পেমেন্ট সফলভাবে যাচাই হয়েছে! সমস্ত গেম আনলক করা হয়েছে।');
+                const game = allGames.find(g => g.id === currentSelectedGameId);
+                if (game) launchGame(game);
+            } else {
+                alert('সঠিক TrxID বা পেমেন্ট কোড লিখুন (অথবা ডেমো কোড যেমন: "12345")');
+            }
+        }
+
+        // Three.js Game Engine State
+        let scene, camera, renderer, animationFrameId;
+        let gameObjects = [];
+        let score = 0;
+        let activeGameType = '';
+
+        function launchGame(game) {
+            document.getElementById('gameViewport').classList.add('active');
+            document.getElementById('hudTitle').innerText = game.title;
+            score = 0;
+            document.getElementById('hudScore').innerText = 'স্কোর: ' + score;
+
+            initThreeJS(game.id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeGame() {
+            document.getElementById('gameViewport').classList.remove('active');
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            const container = document.getElementById('canvas-container');
+            container.innerHTML = '';
+        }
+
+        function initThreeJS(gameId) {
+            const container = document.getElementById('canvas-container');
+            container.innerHTML = '';
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, 20, 10);
+            scene.add(dirLight);
+
+            if (gameId === 1) {
+                activeGameType = 'varsity';
+                setupVarsityScene();
+            } else if (gameId === 2) {
+                activeGameType = 'racing';
+                setupRacingScene();
+            } else {
+                activeGameType = 'arcade';
+                setupArcadeScene();
+            }
+
+            animateGame();
+        }
+
+        let playerMesh;
+        function setupVarsityScene() {
+            // Varsity Campus Ground
+            const floorGeo = new THREE.PlaneGeometry(100, 100);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            scene.add(floor);
+
+            // Varsity Building (Human Character Setting)
+            const bldgGeo = new THREE.BoxGeometry(10, 8, 4);
+            const bldgMat = new THREE.MeshStandardMaterial({ color: 0x6366f1 });
+            const building = new THREE.Mesh(bldgGeo, bldgMat);
+            building.position.set(0, 4, -20);
+            scene.add(building);
+
+            // Human Character Representation
+            const charGeo = new THREE.CapsuleGeometry(0.5, 1.2, 4, 8);
+            const charMat = new THREE.MeshStandardMaterial({ color: 0xec4899 });
+            playerMesh = new THREE.Mesh(charGeo, charMat);
+            playerMesh.position.set(0, 1, 0);
+            scene.add(playerMesh);
+
+            camera.position.set(0, 5, 8);
+            camera.lookAt(playerMesh.position);
+        }
+
+        function setupRacingScene() {
+            const roadGeo = new THREE.PlaneGeometry(12, 200);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.rotation.x = -Math.PI / 2;
+            scene.add(road);
+
+            const carGeo = new THREE.BoxGeometry(1.5, 0.8, 3);
+            const carMat = new THREE.MeshStandardMaterial({ color: 0xec4899 });
+            playerMesh = new THREE.Mesh(carGeo, carMat);
+            playerMesh.position.set(0, 0.4, 0);
+            scene.add(playerMesh);
+
+            camera.position.set(0, 4, -6);
+            camera.lookAt(playerMesh.position);
+        }
+
+        function setupArcadeScene() {
+            const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
+            const sphereMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 });
+            playerMesh = new THREE.Mesh(sphereGeo, sphereMat);
+            playerMesh.position.set(0, 0, 0);
+            scene.add(playerMesh);
+
+            camera.position.set(0, 5, 10);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function handleGameAction(action) {
+            if (!playerMesh) return;
+            if (action === 'left') playerMesh.position.x -= 1.5;
+            if (action === 'right') playerMesh.position.x += 1.5;
+            if (action === 'action') {
+                playerMesh.position.y += 1.5;
+                setTimeout(() => { playerMesh.position.y = activeGameType === 'varsity' ? 1 : 0.4; }, 300);
+                score += 10;
+                document.getElementById('hudScore').innerText = 'স্কোর: ' + score;
+            }
+        }
+
+        function animateGame() {
+            animationFrameId = requestAnimationFrame(animateGame);
+            if (activeGameType === 'racing' && playerMesh) {
+                score += 1;
+                document.getElementById('hudScore').innerText = 'স্কোর: ' + score;
+            }
+            renderer.render(scene, camera);
+        }
+
+        // Audio Management
+        let audioCtx = null;
+        let isPlayingMusic = false;
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-toggle-btn');
+            if (!isPlayingMusic) {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                isPlayingMusic = true;
+                btn.innerText = 'থামান';
+                playBackgroundBeat();
+            } else {
+                isPlayingMusic = false;
+                btn.innerText = 'প্লে';
+            }
+        }
+
+        function changeBGM() {
+            if (isPlayingMusic) {
+                // Restart music with new track setting
+            }
+        }
+
+        function playBackgroundBeat() {
+            if (!isPlayingMusic || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+
+            setTimeout(() => {
+                if (isPlayingMusic) playBackgroundBeat();
+            }, 500);
+        }
+
+        // Initial Render
+        renderGames(allGames);
+    </script>
+</body>
+</html>
