@@ -3,62 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>পরানপুর — 3D Games (Varsity & Mega Edition)</title>
+    <title>পরানপুর & Jaya9 — 3D Games & Megawheel Portal</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --primary: #6366f1;
-            --accent: #ec4899;
-            --dark: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f8fafc;
+            --primary: #d97706;
+            --accent: #ef4444;
+            --dark: #090d16;
+            --card-bg: #111827;
+            --text: #f9fafb;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--dark); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
         
         header {
-            background: linear-gradient(135deg, #1e1b4b, #311042);
+            background: linear-gradient(135deg, #111827, #1f2937);
             padding: 15px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid var(--accent);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
         }
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .logo-icon {
-            font-size: 32px;
-            animation: bounce 2s infinite;
-        }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { font-size: 32px; animation: bounce 2s infinite; }
         .logo-text h1 {
-            font-size: 24px;
-            background: linear-gradient(to right, #818cf8, #f472b6);
+            font-size: 22px;
+            background: linear-gradient(to right, #f59e0b, #ef4444);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-weight: 800;
         }
-        .logo-text p { font-size: 11px; color: #94a3b8; letter-spacing: 1px; }
+        .logo-text p { font-size: 11px; color: #9ca3af; letter-spacing: 1px; }
 
-        .music-player-bar {
+        .wallet-bar {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 15px;
             background: rgba(255,255,255,0.08);
-            padding: 6px 15px;
+            padding: 8px 15px;
             border-radius: 20px;
             border: 1px solid rgba(255,255,255,0.1);
         }
-        .music-player-bar select, .music-player-bar button {
-            background: var(--primary);
+        .wallet-bal { color: #34d399; font-weight: bold; font-size: 15px; }
+        .deposit-btn {
+            background: #10b981;
             color: white;
             border: none;
-            padding: 5px 10px;
+            padding: 5px 12px;
             border-radius: 6px;
             cursor: pointer;
+            font-weight: bold;
             font-size: 13px;
         }
 
@@ -72,7 +67,7 @@
             overflow: hidden;
             position: relative;
             box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            border: 2px solid #334155;
+            border: 2px solid #374151;
             margin-bottom: 25px;
             display: none;
         }
@@ -81,9 +76,7 @@
 
         .game-hud {
             position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            top: 15px; left: 15px; right: 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -97,80 +90,62 @@
             border: 1px solid rgba(255,255,255,0.2);
             font-weight: bold;
             font-size: 15px;
-            backdrop-filter: blur(5px);
         }
         .exit-btn {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            pointer-events: auto;
-            font-weight: bold;
-            transition: 0.2s;
+            background: #ef4444; color: white; border: none;
+            padding: 8px 16px; border-radius: 8px; cursor: pointer;
+            pointer-events: auto; font-weight: bold;
         }
-        .exit-btn:hover { background: #dc2626; }
 
         .controls-overlay {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
+            position: absolute; bottom: 20px; left: 50%;
             transform: translateX(-50%);
-            display: flex;
-            gap: 15px;
-            pointer-events: auto;
+            display: flex; gap: 15px; pointer-events: auto;
         }
         .ctrl-btn {
-            background: rgba(99, 102, 241, 0.85);
-            color: white;
-            border: none;
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            font-size: 20px;
-            cursor: pointer;
-            backdrop-filter: blur(5px);
+            background: rgba(217, 119, 6, 0.85); color: white; border: none;
+            width: 55px; height: 55px; border-radius: 50%; font-size: 20px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
         .ctrl-btn:active { background: var(--accent); transform: scale(0.95); }
 
+        /* Jaya9 Featured Section */
+        .promo-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .promo-card {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .promo-card h3 { color: #f59e0b; margin-bottom: 10px; font-size: 18px; }
+        .promo-card p { font-size: 13px; color: #9ca3af; margin-bottom: 15px; }
+        .promo-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; border: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+
         .search-filter-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            gap: 15px;
-            flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; gap: 15px; flex-wrap: wrap;
         }
         .search-box {
-            flex: 1;
-            min-width: 250px;
-            background: var(--card-bg);
-            border: 1px solid #475569;
-            border-radius: 10px;
-            padding: 10px 15px;
-            color: white;
-            font-size: 16px;
+            flex: 1; min-width: 250px;
+            background: var(--card-bg); border: 1px solid #4b5563;
+            border-radius: 10px; padding: 10px 15px; color: white; font-size: 16px;
         }
-        .categories {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 5px;
-        }
+        .categories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
         .cat-btn {
-            background: var(--card-bg);
-            color: #cbd5e1;
-            border: 1px solid #475569;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: 0.2s;
+            background: var(--card-bg); color: #9ca3af; border: 1px solid #4b5563;
+            padding: 8px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap;
         }
         .cat-btn.active, .cat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
 
@@ -181,137 +156,73 @@
             margin-bottom: 40px;
         }
         .game-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid #334155;
-            transition: transform 0.3s, box-shadow 0.3s;
-            display: flex;
-            flex-direction: column;
+            background: var(--card-bg); border-radius: 12px; overflow: hidden;
+            border: 1px solid #374151; transition: 0.3s; display: flex; flex-direction: column;
             position: relative;
         }
-        .game-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
-            border-color: var(--primary);
-        }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--primary); }
         .game-thumb {
-            height: 130px;
-            background: linear-gradient(45deg, #1e293b, #334155);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 45px;
-            position: relative;
+            height: 130px; background: linear-gradient(45deg, #1f2937, #374151);
+            display: flex; align-items: center; justify-content: center; font-size: 45px; position: relative;
         }
         .lock-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(239, 68, 68, 0.9);
-            color: white;
-            font-size: 11px;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: bold;
+            position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.9);
+            color: white; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold;
         }
         .free-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(16, 185, 129, 0.9);
-            color: white;
-            font-size: 11px;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-weight: bold;
+            position: absolute; top: 10px; right: 10px; background: rgba(16, 185, 129, 0.9);
+            color: white; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold;
         }
         .game-info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-        .game-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; color: #f1f5f9; }
-        .game-desc { font-size: 12px; color: #94a3b8; margin-bottom: 12px; flex: 1; }
+        .game-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; color: #f3f4f6; }
+        .game-desc { font-size: 12px; color: #9ca3af; margin-bottom: 12px; flex: 1; }
         .play-btn {
             background: linear-gradient(135deg, var(--primary), var(--accent));
-            color: white;
-            border: none;
-            padding: 8px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            text-align: center;
+            color: white; border: none; padding: 8px; border-radius: 6px;
+            font-weight: bold; cursor: pointer; text-align: center;
         }
-        .play-btn:hover { opacity: 0.9; }
 
         /* Modal */
         .modal {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; align-items: center;
+            justify-content: center; z-index: 100; display: none;
         }
         .modal-content {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 16px;
-            max-width: 450px;
-            width: 90%;
-            border: 2px solid var(--accent);
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            background: var(--card-bg); padding: 30px; border-radius: 16px;
+            max-width: 450px; width: 90%; border: 2px solid var(--primary); text-align: center;
         }
-        .modal-content h2 { margin-bottom: 10px; color: #f8fafc; }
-        .modal-content p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+        .modal-content h2 { margin-bottom: 10px; color: #f9fafb; }
+        .modal-content p { color: #9ca3af; font-size: 14px; margin-bottom: 20px; }
         .payment-box {
-            background: rgba(15, 23, 42, 0.6);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border: 1px solid #475569;
+            background: rgba(15, 23, 42, 0.8); padding: 12px; border-radius: 8px;
+            margin-bottom: 15px; border: 1px solid #4b5563; text-align: left; font-size: 14px;
         }
-        .payment-box span { font-weight: bold; color: #38bdf8; font-size: 16px; }
+        .payment-box span { font-weight: bold; color: #34d399; }
         .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
         .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .btn-secondary { background: #475569; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-secondary { background: #4b5563; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
 
         footer {
-            background: #090d16;
-            text-align: center;
-            padding: 20px;
-            color: #64748b;
-            font-size: 13px;
-            border-top: 1px solid #1e293b;
-            margin-top: auto;
+            background: #030712; text-align: center; padding: 20px;
+            color: #6b7280; font-size: 13px; border-top: 1px solid #1f2937; margin-top: auto;
         }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     </style>
 </head>
 <body>
 
     <header>
         <div class="logo-area">
-            <div class="logo-icon">🎮</div>
+            <div class="logo-icon">🎰</div>
             <div class="logo-text">
-                <h1>পরানপুর — 3D Games</h1>
-                <p>VARSITY & MEGA EDITION (1000 GAMES)</p>
+                <h1>পরানপুর & Jaya9</h1>
+                <p>ULTIMATE 3D & MEGAWHEEL PORTAL</p>
             </div>
         </div>
-        <div class="music-player-bar">
-            <span>🎵 মিউজিক:</span>
-            <select id="bgm-select" onchange="changeBGM()">
-                <option value="none">মিউজিক বন্ধ</option>
-                <option value="campus">ভারসিটি চিল বিট</option>
-                <option value="cyber">সাইবারবিটস</option>
-                <option value="lofi">লো-ফাই রিলাক্স</option>
-            </select>
-            <button onclick="toggleMusic()" id="music-toggle-btn">প্লে</button>
+        <div class="wallet-bar">
+            <span>ব্যালেন্স: <span class="wallet-bal" id="userBalance">৳১০০</span></span>
+            <button class="deposit-btn" onclick="openPaymentModal()">ডিপোজিট (+)</button>
         </div>
     </header>
 
@@ -320,7 +231,7 @@
         <div class="game-viewport" id="gameViewport">
             <div class="game-hud">
                 <div class="hud-badge" id="hudTitle">গেম লোড হচ্ছে...</div>
-                <div class="hud-badge" id="hudScore">স্কোর: ০</div>
+                <div class="hud-badge" id="hudScore">স্কোর/পয়েন্ট: ০</div>
                 <button class="exit-btn" onclick="closeGame()">বন্ধ করুন ✕</button>
             </div>
             <div id="canvas-container"></div>
@@ -331,97 +242,97 @@
             </div>
         </div>
 
+        <!-- Jaya9 Promos -->
+        <div class="promo-section">
+            <div class="promo-card">
+                <h3>🎡 Jaya9 Mega Fortune Wheel</h3>
+                <p>প্রতিদিন স্পিন করে জিতে নিন আকর্ষণীয় বোনাস ক্যাশ ও ফ্রি কয়েন!</p>
+                <button class="promo-btn" onclick="tryPlayGame(1)">স্পিন করুন 🎰</button>
+            </div>
+            <div class="promo-card">
+                <h3>✈️ Ace 67 Fighter Jet Combat</h3>
+                <p>সুপারসোনিক জেট নিয়ে আকাশে যুদ্ধ করুন এবং মেগা প্রাইজ জিতুন।</p>
+                <button class="promo-btn" onclick="tryPlayGame(2)">ফ্লাই করুন 🚀</button>
+            </div>
+            <div class="promo-card">
+                <h3>🎓 Varsity Campus Life 3D</h3>
+                <p>ভারসিটি ক্যাম্পাসের লাইফ ও ক্লাসরুম থ্রিডি অ্যাডভেঞ্চার।</p>
+                <button class="promo-btn" onclick="tryPlayGame(3)">খেলুন 🎒</button>
+            </div>
+        </div>
+
         <!-- Search & Filters -->
         <div class="search-filter-section">
-            <input type="text" class="search-box" id="searchInput" placeholder="১০০০ গেমের মধ্যে খুঁজুন (যেমন: Varsity, Racing, Tank)..." oninput="filterGames()">
+            <input type="text" class="search-box" id="searchInput" placeholder="১০০০ গেম বা ক্যাসিনো গেম খুঁজুন..." oninput="filterGames()">
             <div class="categories">
                 <button class="cat-btn active" onclick="setCategory('all', this)">সব গেম</button>
-                <button class="cat-btn" onclick="setCategory('varsity', this)">🎓 ভারসিটি লাইফ</button>
-                <button class="cat-btn" onclick="setCategory('racing', this)">🏎️ রেসিং</button>
-                <button class="cat-btn" onclick="setCategory('action', this)">⚔️ অ্যাকশন</button>
+                <button class="cat-btn" onclick="setCategory('slots', this)">🎰 স্লটস ও হুইল</button>
+                <button class="cat-btn" onclick="setCategory('action', this)">🚀 ফাইটার & রেসিং</button>
+                <button class="cat-btn" onclick="setCategory('varsity', this)">🎓 ভারসিটি</button>
                 <button class="cat-btn" onclick="setCategory('arcade', this)">🕹️ আর্কেড</button>
             </div>
         </div>
 
         <!-- Games Grid (1000 Games Catalog) -->
-        <div class="games-grid" id="gamesGrid">
-            <!-- Dynamically generated 1000 Games -->
-        </div>
+        <div class="games-grid" id="gamesGrid"></div>
     </div>
 
     <!-- Payment Modal -->
     <div class="modal" id="paymentModal">
         <div class="modal-content">
-            <h2>প্রিমিয়াম গেম আনলক</h2>
-            <p>গেম #৭ থেকে #১০০০ পর্যন্ত খেলতে নগদ অথবা বিকাশ নাম্বারে ১ টাকা Send Money করুন এবং TrxID দিন।</p>
+            <h2>ডিপোজিট ও আনলক সিস্টেম</h2>
+            <p>নগদ বা বিকাশ নাম্বারে টাকা পাঠিয়ে ট্রানজেকশন আইডি দিন।</p>
             
             <div class="payment-box">
                 <div>নগদ (Personal): <span>01950512523</span></div>
                 <div style="margin-top: 8px;">বিকাশ (Personal): <span>01302582736</span></div>
             </div>
 
-            <input type="text" id="trxInput" class="search-box" placeholder="TrxID বা পেমেন্ট কোড দিন..." style="width: 100%; margin-bottom: 15px;">
+            <input type="text" id="trxInput" class="search-box" placeholder="TrxID দিন (যেমন: TRX98765)" style="width: 100%; margin-bottom: 15px;">
             
             <div class="modal-btns">
-                <button class="btn-primary" onclick="verifyPayment()">ভেরিফাই ও খেলুন</button>
+                <button class="btn-primary" onclick="verifyPayment()">কনফার্ম ও ডিপোজিট</button>
                 <button class="btn-secondary" onclick="closeModal()">বাতিল</button>
             </div>
         </div>
     </div>
 
     <footer>
-        <p>&copy; 2026 পরানপুর — 3D Games Portal. সর্বস্বত্ব সংরক্ষিত। নগদ: 01950512523 | বিকাশ: 01302582736</p>
+        <p>&copy; 2026 পরানপুর & Jaya9 Portal. সর্বস্বত্ব সংরক্ষিত। নগদ: 01950512523 | বিকাশ: 01302582736</p>
     </footer>
 
     <script>
-        // Game Catalog Generation (1000 Games)
-        const gameCategories = ['varsity', 'racing', 'action', 'arcade', 'puzzle'];
-        const gameIcons = {
+        const categoriesList = ['slots', 'action', 'varsity', 'arcade'];
+        const iconList = {
+            'slots': ['🎰', '🎡', '💰', '💎', '🪙', '🎁'],
+            'action': ['🚀', '✈️', '🏎️', '⚔️', '🔥', '⚡'],
             'varsity': ['🎓', '🎒', '📚', '🏫', '☕', '🧪'],
-            'racing': ['🏎️', '🏍️', '🚀', '🛹', '🚁', '🚙'],
-            'action': ['⚔️', '🛡️', '🔫', '🤖', '🔥', '⚡'],
             'arcade': ['🕹️', '👾', '🎯', '🔮', '⭐', '🧩']
         };
 
         let allGames = [];
         for (let i = 1; i <= 1000; i++) {
-            let cat = i === 1 ? 'varsity' : gameCategories[(i - 1) % gameCategories.length];
-            let icons = gameIcons[cat] || ['🎮'];
+            let cat = i === 1 ? 'slots' : (i === 2 ? 'action' : (i === 3 ? 'varsity' : categoriesList[i % categoriesList.length]));
+            let icons = iconList[cat] || ['🎮'];
             let icon = icons[i % icons.length];
             let title = '';
             let desc = '';
 
             if (i === 1) {
-                title = 'Varsity Campus Life 3D';
-                desc = 'ভারসিটি ক্যাম্পাস, হল ও ক্লাসের মধ্যে থ্রিডি ক্যারেক্টার নিয়ে ঘুরে বেড়ানোর অসাধারণ গেম।';
+                title = 'Jaya9 Mega Fortune Wheel';
+                desc = 'জয়া৯ স্টাইল লাকি স্পিন ও মেগা কয়েন রিওয়ার্ড হুইল।';
             } else if (i === 2) {
-                title = '3D Cyber GT Racing (Pro)';
-                desc = 'হাই-স্পিড স্পোর্টস কার ও নাইট্রো বুস্ট দিয়ে সাইবার হাইওয়ে রেসিং।';
+                title = 'Ace 67 Jet Combat';
+                desc = 'সুপারসোনিক ফাইটার জেট ও মিসাইল ডগফাইট যুদ্ধ গেমপ্লে।';
             } else if (i === 3) {
-                title = '3D Tank Battle Arena';
-                desc = 'ট্যাংক যুদ্ধ ও বাঙ্কার ডিফেন্স অ্যাকশন গেমপ্লে।';
-            } else if (i === 4) {
-                title = '3D Sky Ball Rolling';
-                desc = 'আকাশে ভাসমান নিয়ন ট্র্যাকে বল ব্যালেন্সিং চ্যালেঞ্জ।';
-            } else if (i === 5) {
-                title = '3D Starfighter Assault';
-                desc = 'মহাকাশযান দিয়ে এলিয়েনদের বিরুদ্ধে স্পেস শুটার।';
-            } else if (i === 6) {
-                title = 'Neon Snake 3D Arena';
-                desc = 'ক্লাসিক স্নেকের আধুনিক থ্রিডি নিয়ন রূপ।';
+                title = 'Varsity Campus Life 3D';
+                desc = 'ভারসিটি ক্যাম্পাস ও হলের মধ্যে থ্রিডি ক্যারেক্টার এক্সপ্লোরেশন।';
             } else {
-                title = `Paranpur Game #${i}`;
-                desc = `পরানপুর মেগা কালেকশনের চমৎকার থ্রিডি ও আর্কেড গেম #${i}।`;
+                title = `Paranpur-Jaya9 Game #${i}`;
+                desc = `পরানপুর ও জয়া৯ মেগা কালেকশনের এক্সক্লুসিভ গেম #${i}।`;
             }
 
-            allGames.push({
-                id: i,
-                title: title,
-                desc: desc,
-                category: cat,
-                icon: icon,
-                free: i <= 6
-            });
+            allGames.push({ id: i, title: title, desc: desc, category: cat, icon: icon, free: i <= 6 });
         }
 
         let currentSelectedGameId = null;
@@ -452,21 +363,12 @@
         function setCategory(cat, btn) {
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            if (cat === 'all') {
-                renderGames(allGames);
-            } else {
-                renderGames(allGames.filter(g => g.category === cat));
-            }
+            if (cat === 'all') renderGames(allGames);
+            else renderGames(allGames.filter(g => g.category === cat));
         }
 
-        function tryPlayGame(id) {
-            const game = allGames.find(g => g.id === id);
-            if (game.free || localStorage.getItem('unlocked_paranpur') === 'true') {
-                launchGame(game);
-            } else {
-                currentSelectedGameId = id;
-                document.getElementById('paymentModal').style.display = 'flex';
-            }
+        function openPaymentModal() {
+            document.getElementById('paymentModal').style.display = 'flex';
         }
 
         function closeModal() {
@@ -475,20 +377,28 @@
 
         function verifyPayment() {
             const trx = document.getElementById('trxInput').value.trim();
-            if (trx.length > 3) {
-                localStorage.setItem('unlocked_paranpur', 'true');
+            if (trx.length > 2) {
+                localStorage.setItem('unlocked_pj', 'true');
+                let bal = parseInt(document.getElementById('userBalance').innerText.replace('৳', '')) + 500;
+                document.getElementById('userBalance').innerText = '৳' + bal;
                 closeModal();
-                alert('পেমেন্ট সফলভাবে যাচাই হয়েছে! সমস্ত গেম আনলক করা হয়েছে।');
-                const game = allGames.find(g => g.id === currentSelectedGameId);
-                if (game) launchGame(game);
+                alert('সফল! আপনার অ্যাকাউন্টে ৳৫০০ যোগ হয়েছে এবং সমস্ত গেম আনলক করা হয়েছে।');
             } else {
-                alert('সঠিক TrxID বা পেমেন্ট কোড লিখুন (অথবা ডেমো কোড যেমন: "12345")');
+                alert('সঠিক TrxID দিন (অথবা টেস্ট করতে যেকোনো সংখ্যা দিন)।');
             }
         }
 
-        // Three.js Game Engine State
-        let scene, camera, renderer, animationFrameId;
-        let gameObjects = [];
+        function tryPlayGame(id) {
+            const game = allGames.find(g => g.id === id);
+            if (game.free || localStorage.getItem('unlocked_pj') === 'true') {
+                launchGame(game);
+            } else {
+                currentSelectedGameId = id;
+                openPaymentModal();
+            }
+        }
+
+        let scene, camera, renderer, animationFrameId, playerMesh;
         let score = 0;
         let activeGameType = '';
 
@@ -505,8 +415,7 @@
         function closeGame() {
             document.getElementById('gameViewport').classList.remove('active');
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            const container = document.getElementById('canvas-container');
-            container.innerHTML = '';
+            document.getElementById('canvas-container').innerHTML = '';
         }
 
         function initThreeJS(gameId) {
@@ -521,80 +430,52 @@
             renderer.setSize(container.clientWidth, container.clientHeight);
             container.appendChild(renderer.domElement);
 
-            // Lighting
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-            scene.add(ambientLight);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-            dirLight.position.set(10, 20, 10);
-            scene.add(dirLight);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+            dir.position.set(10, 20, 10);
+            scene.add(dir);
 
             if (gameId === 1) {
+                activeGameType = 'slots';
+                setupSlotWheelScene();
+            } else if (gameId === 2) {
+                activeGameType = 'jet';
+                setupJetScene();
+            } else {
                 activeGameType = 'varsity';
                 setupVarsityScene();
-            } else if (gameId === 2) {
-                activeGameType = 'racing';
-                setupRacingScene();
-            } else {
-                activeGameType = 'arcade';
-                setupArcadeScene();
             }
 
             animateGame();
         }
 
-        let playerMesh;
+        function setupSlotWheelScene() {
+            const geo = new THREE.CylinderGeometry(3, 3, 0.5, 32);
+            const mat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8 });
+            playerMesh = new THREE.Mesh(geo, mat);
+            playerMesh.rotation.x = Math.PI / 2;
+            scene.add(playerMesh);
+            camera.position.set(0, 0, 8);
+        }
+
+        function setupJetScene() {
+            const geo = new THREE.ConeGeometry(0.8, 2.5, 4);
+            const mat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+            playerMesh = new THREE.Mesh(geo, mat);
+            playerMesh.rotation.x = Math.PI / 2;
+            scene.add(playerMesh);
+            camera.position.set(0, 3, -6);
+            camera.lookAt(playerMesh.position);
+        }
+
         function setupVarsityScene() {
-            // Varsity Campus Ground
-            const floorGeo = new THREE.PlaneGeometry(100, 100);
-            const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-            const floor = new THREE.Mesh(floorGeo, floorMat);
-            floor.rotation.x = -Math.PI / 2;
-            scene.add(floor);
-
-            // Varsity Building (Human Character Setting)
-            const bldgGeo = new THREE.BoxGeometry(10, 8, 4);
-            const bldgMat = new THREE.MeshStandardMaterial({ color: 0x6366f1 });
-            const building = new THREE.Mesh(bldgGeo, bldgMat);
-            building.position.set(0, 4, -20);
-            scene.add(building);
-
-            // Human Character Representation
-            const charGeo = new THREE.CapsuleGeometry(0.5, 1.2, 4, 8);
-            const charMat = new THREE.MeshStandardMaterial({ color: 0xec4899 });
-            playerMesh = new THREE.Mesh(charGeo, charMat);
+            const geo = new THREE.CapsuleGeometry(0.5, 1.2, 4, 8);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x3b82f6 });
+            playerMesh = new THREE.Mesh(geo, mat);
             playerMesh.position.set(0, 1, 0);
             scene.add(playerMesh);
-
-            camera.position.set(0, 5, 8);
+            camera.position.set(0, 4, 7);
             camera.lookAt(playerMesh.position);
-        }
-
-        function setupRacingScene() {
-            const roadGeo = new THREE.PlaneGeometry(12, 200);
-            const roadMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
-            const road = new THREE.Mesh(roadGeo, roadMat);
-            road.rotation.x = -Math.PI / 2;
-            scene.add(road);
-
-            const carGeo = new THREE.BoxGeometry(1.5, 0.8, 3);
-            const carMat = new THREE.MeshStandardMaterial({ color: 0xec4899 });
-            playerMesh = new THREE.Mesh(carGeo, carMat);
-            playerMesh.position.set(0, 0.4, 0);
-            scene.add(playerMesh);
-
-            camera.position.set(0, 4, -6);
-            camera.lookAt(playerMesh.position);
-        }
-
-        function setupArcadeScene() {
-            const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
-            const sphereMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 });
-            playerMesh = new THREE.Mesh(sphereGeo, sphereMat);
-            playerMesh.position.set(0, 0, 0);
-            scene.add(playerMesh);
-
-            camera.position.set(0, 5, 10);
-            camera.lookAt(0, 0, 0);
         }
 
         function handleGameAction(action) {
@@ -602,63 +483,26 @@
             if (action === 'left') playerMesh.position.x -= 1.5;
             if (action === 'right') playerMesh.position.x += 1.5;
             if (action === 'action') {
-                playerMesh.position.y += 1.5;
-                setTimeout(() => { playerMesh.position.y = activeGameType === 'varsity' ? 1 : 0.4; }, 300);
-                score += 10;
+                if (activeGameType === 'slots') {
+                    playerMesh.rotation.z += Math.PI;
+                    score += 200;
+                } else {
+                    playerMesh.position.y += 1.5;
+                    setTimeout(() => { playerMesh.position.y = 0; }, 300);
+                    score += 50;
+                }
                 document.getElementById('hudScore').innerText = 'স্কোর: ' + score;
             }
         }
 
         function animateGame() {
             animationFrameId = requestAnimationFrame(animateGame);
-            if (activeGameType === 'racing' && playerMesh) {
-                score += 1;
-                document.getElementById('hudScore').innerText = 'স্কোর: ' + score;
+            if (activeGameType === 'slots' && playerMesh) {
+                playerMesh.rotation.y += 0.05;
             }
             renderer.render(scene, camera);
         }
 
-        // Audio Management
-        let audioCtx = null;
-        let isPlayingMusic = false;
-
-        function toggleMusic() {
-            const btn = document.getElementById('music-toggle-btn');
-            if (!isPlayingMusic) {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                isPlayingMusic = true;
-                btn.innerText = 'থামান';
-                playBackgroundBeat();
-            } else {
-                isPlayingMusic = false;
-                btn.innerText = 'প্লে';
-            }
-        }
-
-        function changeBGM() {
-            if (isPlayingMusic) {
-                // Restart music with new track setting
-            }
-        }
-
-        function playBackgroundBeat() {
-            if (!isPlayingMusic || !audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.3);
-
-            setTimeout(() => {
-                if (isPlayingMusic) playBackgroundBeat();
-            }, 500);
-        }
-
-        // Initial Render
         renderGames(allGames);
     </script>
 </body>
